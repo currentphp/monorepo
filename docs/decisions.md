@@ -46,6 +46,18 @@ development package.
 `wavykit/pages` and `wavykit/navigation`, and merged into `wavykit/core`, now `current/current`, before
 `v0.1.0`. Neither was published, so no installed application is affected.
 
+## Documentation
+
+Repository documentation is Current's primary documentation surface. The core
+package README and its guides own installation, concepts, integrations, and
+upgrade guidance; the client README owns the npm package. The monorepo README
+provides the entry point and links to those sources rather than duplicating them.
+
+Decided 2026-11-23: close the standalone website proposal (PR #22) and focus on
+complete, navigable documentation in this repository. A website, static export,
+deployment workflow, and domain setup are not required for this direction.
+Current Examples remains the executable companion to the guides.
+
 ## Supported versions
 
 Packages support Laravel 13 and PHP 8.3 or later.
