@@ -23,6 +23,16 @@ It was released as `wavykit/core` up to 0.2.0; the
 first release as `current/current` is 0.3.0. While Current is on 0.x, minor
 releases may change the public API; see [Versioning](#versioning).
 
+## Learning paths
+
+New to Current? [Start here](docs/README.md) for the Projects and Tasks tutorial,
+renderer paths, concepts, and troubleshooting. This README is the API reference.
+
+**Reference sections:** [Pages](#pages) · [Explicit experiences](#explicit-page-experiences) ·
+[Breadcrumbs](#breadcrumbs) · [Menus](#menus) · [Subjects](#subjects) ·
+[Actions](#actions) · [Errors](#errors) · [Lifecycle](#lifecycle-and-route-caching) ·
+[Inspection](#inspecting-definitions) · [Testing](#testing)
+
 ## Requirements
 
 PHP 8.3+, Laravel / Illuminate 13, and Composer 2 for development. No Livewire

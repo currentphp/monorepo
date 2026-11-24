@@ -4,6 +4,9 @@ A curated set of interactive examples for Current, built with Laravel 13,
 Inertia 3, React, Blade, and Livewire. Created from App Foundation `v0.1.0` (commit
 `29dab9eb1f186fd6a214364baa03d23d18fac39d`).
 
+Follow the [Projects and Tasks tutorial](../../packages/current/docs/tutorial.md)
+for a guided tour of these declarations and their three rendering paths.
+
 ## Components
 
 | Package and area                         | Registered in                                     | Demonstrated by                                                                          |
@@ -77,8 +80,7 @@ requiring an account. Existing starter migration history is retained; account
 records are no longer used by the application.
 
 Current packages are local Composer path dependencies, symlinked from the
-monorepo's `packages/` folder at each package's development line (core
-`0.6.x-dev`, inertia `0.5.x-dev`), so package changes are
+monorepo's `packages/` folder at the core development line (`0.7.x-dev`), so package changes are
 immediately available here and no package source is copied into the app.
 This app is not a standalone distributable application. The application keeps
 its Composer and npm lockfiles.

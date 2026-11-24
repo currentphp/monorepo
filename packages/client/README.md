@@ -11,6 +11,11 @@ npm install @currentphp/client
 ES modules only, with no dependencies and no side effects. Type-only imports
 add no JavaScript to your bundle.
 
+New to Current? [Start here](../current/docs/README.md). For PHP setup and prop
+sharing, use the [Inertia guide](../current/docs/inertia.md).
+
+**On this page:** [Types](#types) · [is()](#is) · [Compatibility](#compatibility) · [Development](#development)
+
 ## Types
 
 Type the shared Inertia prop with your menu names and the PHP opt-ins you

@@ -1,5 +1,7 @@
 # Livewire: keep page context explicit
 
+[Start here](README.md) / Render with Livewire
+
 An initial full-page render runs on the application's route. Later Livewire
 requests run on Livewire's update endpoint. Ambient `Current::pageId()` therefore
 need not identify the original page during an update. Persistent route middleware
@@ -69,6 +71,13 @@ method. The `rename()` component method above is a separate example of an
 application-owned Livewire operation; do not infer callable method names from
 client-supplied action IDs. Either path validates and reauthorizes its mutation.
 
+**On this page**
+
+- [Updates, freshness, and parent shells](#updates-freshness-and-parent-shells)
+- [Verification boundary](#verification-boundary)
+- [Complete the Projects feature](#complete-the-projects-feature)
+
+
 ## Updates, freshness, and parent shells
 
 Retain trusted identity, not resolved labels, action lists, or a Current reader.
@@ -104,3 +113,47 @@ This is a tested combination, not a version support matrix. Browser event wiring
 `wire:navigate`, document metadata, authentication transitions, tenant/scoped
 bindings, soft deletes, and Octane/concurrent workers are not established by it.
 Core's PHP 8.3–8.5 matrix is separate from the playground's PHP 8.5 CI check.
+
+## Complete the Projects feature
+
+Use the shared declarations in [tutorial chapters 2–5](tutorial.md#2-describe-a-place).
+In an existing Livewire app, install core and register the application provider;
+no Inertia dependency or Blade tutorial implementation is needed. Current does
+not install Livewire. Use the application's Livewire installation and layout;
+the executable example is tested on the versions listed above.
+
+The earlier component is a lifecycle pattern, not a complete form. The
+[working ProjectPage](../../../apps/playground/app/Livewire/ProjectPage.php)
+adds editable `name` state and `saveName()`, which calls the authorized rename
+operation. Its [panel](../../../apps/playground/resources/views/experience/panel.blade.php)
+uses `wire:submit="saveName"`, a labeled `wire:model` field, `wire:confirm`, and
+loading attributes. [The layout](../../../apps/playground/resources/views/experience/layout.blade.php)
+loads the native application script and Livewire assets.
+
+The mutation validates before saving, explicitly resets the prior `name`
+validation error after successful validation, and flashes status. Rendering
+reloads the project and rechecks view access. The parent component updates the
+browser title with Livewire's `js()` and Laravel's escaped `Js::from()`; a nested
+probe cannot overwrite the page title. This is application code, not a core
+metadata feature. The [native script](../../../apps/playground/resources/js/native.ts)
+focuses feedback after a Livewire morph.
+
+Task forms and generic actions intentionally submit to the normal application
+routes even inside the Livewire UI. The [task template](../../../apps/playground/resources/views/experience/tasks.blade.php)
+and [action template](../../../apps/playground/resources/views/experience/actions.blade.php)
+retain CSRF/method fields. You do not need a Livewire method for every described
+action. Onboarding demonstrates separate explicit Livewire methods sharing
+application validation rules; it is an optional [recipe](../../../apps/playground/README.md#curated-examples).
+
+**Verify:** select Livewire in [Current Examples](../../../apps/playground/README.md#local-setup),
+submit whitespace, correct it, and confirm the rename. The error must clear,
+feedback must receive focus, and both the heading and tab title must change.
+Then check direct denial for a read-only/hidden project using the
+[feature tests](../../../apps/playground/tests/Feature/Current/RenderingTest.php).
+See [testing](testing.md) for real browser and signed-update checks. These checks
+do not establish `wire:navigate`, event-driven parent coordination, or a general
+browser/version matrix; the verification boundary above still applies.
+
+---
+
+**Next:** [Test updates and browser behavior](testing.md). **Need help?** [Troubleshooting](troubleshooting.md).
