@@ -1,5 +1,7 @@
 # Inertia
 
+[Start here](README.md) / Render with Inertia
+
 Share Current's page ID, subject, breadcrumbs, and menus with every Inertia page as
 one prop, with TypeScript types for the shared data, so components stop keeping
 their own breadcrumb arrays and navigation lists.
@@ -7,6 +9,18 @@ their own breadcrumb arrays and navigation lists.
 The adapter, `Current\Inertia\CurrentProps`, is part of `current/current` from
 0.7. Through `current/inertia` 0.5 it was a separate package; see
 [Upgrading from current/inertia](#upgrading-from-currentinertia).
+
+**On this page**
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Sharing the prop](#sharing-the-prop)
+- [Independent presentation and action opt-ins](#independent-presentation-and-action-opt-ins)
+- [TypeScript types](#typescript-types)
+- [Upgrading from current/inertia](#upgrading-from-currentinertia)
+- [Development](#development)
+- [Complete the Projects feature](#complete-the-projects-feature)
+
 
 ## Requirements
 
@@ -162,3 +176,46 @@ From the monorepo, `composer test:types` creates fixtures from real PHP
 serialization in the core's Inertia tests, then compiles every opt-in
 combination against the declarations with strict checking, positive cases,
 and expected negative cases. See `CONTRIBUTING.md` and `docs/monorepo.md`.
+
+## Complete the Projects feature
+
+Follow the shared declarations in [tutorial chapters 2–5](tutorial.md#2-describe-a-place),
+then use this guide's install, sharing, and client-type instructions. No Blade
+implementation is required. Your Inertia app must already have its root template,
+client entry point, middleware, and page resolver configured.
+
+For headings, subject presentation, and action controls, enable all three opt-ins
+in the shared prop and select the same features in the client type. The
+[examples middleware](../../../apps/playground/app/Http/Middleware/HandleInertiaRequests.php)
+and [type declaration](../../../apps/playground/resources/js/types/global.d.ts)
+show the matching configuration. The examples use a local client alias;
+consumer apps install `@currentphp/client` from npm as described above.
+
+The [Projects page](../../../apps/playground/resources/js/pages/projects.tsx)
+implements the complete resource feature: heading, subject, tasks, links, rename
+form, processing state, confirmation, and field errors. It uses Inertia's
+`useForm` for mutation visits. The application handler validates and redirects;
+a normal Inertia browser submission must not return a bare JSON success payload.
+
+The [Tasks page](../../../apps/playground/resources/js/pages/tasks.tsx) renders
+the list and create/edit forms. The [action component](../../../apps/playground/resources/js/components/current/actions.tsx)
+chooses a navigation link for GET or a form visit for mutation methods; it
+honors enabled state, confirmation, and pending state. The
+[feedback component](../../../apps/playground/resources/js/components/current/feedback.tsx)
+renders shared errors/status and moves focus to feedback. The
+[layout](../../../apps/playground/resources/js/layouts/playground-layout.tsx)
+sets the document title with Inertia's `Head`.
+
+Read these as application implementations, not components supplied by Current.
+The declarations stay shared; React markup and form state belong to your app.
+
+**Verify:** select Inertia in [Current Examples](../../../apps/playground/README.md#local-setup),
+submit an invalid rename and correct it. Check that field errors clear, feedback
+receives focus, the new name appears in navigation and the document title, and
+canceling an action sends no mutation. Follow [testing](testing.md) for assertions
+and the browser suite. For undefined properties, first check opt-ins and partial
+reloads using [troubleshooting](troubleshooting.md).
+
+---
+
+**Next:** [Test the feature](testing.md). **Need a type or helper?** [Client reference](../../client/README.md).

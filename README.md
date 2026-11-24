@@ -14,6 +14,9 @@ returns plain data for Blade, Inertia, or any other frontend.
 
 ## Getting started
 
+[Start here](packages/current/docs/README.md) to learn Current with Projects and
+Tasks, choose a renderer, or jump directly to the API reference.
+
 ```sh
 composer require current/current
 ```

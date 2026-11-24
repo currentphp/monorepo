@@ -27,6 +27,16 @@ it('uses the executable escaped Blade guide verbatim', function () {
     $this->get('/projects/42?view=blade')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
 });
 
+it('renders the tutorial breadcrumb example against the real declarations', function () {
+    $guide = file_get_contents(dirname(base_path(), 2).'/packages/current/docs/tutorial.md');
+    preg_match('/```blade\n(.*?)```/s', $guide, $matches);
+    $markup = Blade::render($matches[1], ['experience' => Current::forPage('projects.edit', ['project' => ProjectExample::findExample('42')])]);
+    expect($markup)->toContain('Projects', 'Apollo', 'Edit', 'aria-current="page"', route('projects.show', 42));
+    ProjectExample::query()->whereKey(42)->update(['name' => '<script>unsafe</script>']);
+    $escaped = Blade::render($matches[1], ['experience' => Current::forPage('projects.edit', ['project' => ProjectExample::findExample('42')])]);
+    expect($escaped)->not->toContain('<script>unsafe</script>')->toContain('&lt;script&gt;unsafe&lt;/script&gt;');
+});
+
 it('reauthorizes rename and validates before persisting', function () {
     $this->postJson('/projects/42/rename', ['name' => ''])->assertUnprocessable();
     ProjectExample::query()->whereKey(42)->update(['is_editable' => false]);
