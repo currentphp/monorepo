@@ -100,3 +100,15 @@ test('derived roots retain authored order and exclusions are read per menu', fun
         ->and($menus->exclusions('footer'))->toBe([])
         ->and($menus->entries('primary'))->toBeNull();
 });
+
+test('numeric menu names remain valid for derived and explicit menus', function (string $name) {
+    $pages = new PageRegistry;
+    $pages->register(Page::make('home')->label('Home'));
+    $menus = new MenuRegistry($pages);
+    $menus->derive($name, 'home');
+    $menus->define($name.'-defined', MenuEntry::page('home'));
+
+    expect($menus->names())->toContain($name)
+        ->and(array_column($menus->roots($name), 'id'))->toBe(['home'])
+        ->and($menus->entries($name.'-defined')[0]->id)->toBe('home');
+})->with(['0', '-1', '2', '02']);

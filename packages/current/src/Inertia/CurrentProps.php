@@ -78,12 +78,14 @@ final class CurrentProps implements ProvidesInertiaProperty
      */
     public function menus(string ...$names): self
     {
+        $pending = [];
         foreach ($names as $name) {
-            if (trim($name) === '' || in_array($name, $this->menus, true)) {
+            if (trim($name) === '' || in_array($name, $this->menus, true) || in_array($name, $pending, true)) {
                 throw new InvalidDefinition("Menu '{$name}' must have a non-empty name and be shared once.");
             }
-            $this->menus[] = $name;
+            $pending[] = $name;
         }
+        array_push($this->menus, ...$pending);
 
         return $this;
     }

@@ -54,6 +54,20 @@ is(current, 'projects.edit', 'projects.create');
 case-sensitive. No page, or no patterns, never matches. It accepts anything with
 a `pageId`, such as the Inertia prop or the JSON output.
 
+Dynamic menu names:
+
+```ts
+const menu = broadCurrent.menus[name];
+if (menu && Object.prototype.hasOwnProperty.call(broadCurrent.menus, name)) {
+    // menu: MenuItem[]
+}
+```
+
+An unparameterized or broad `Current` uses `Partial<Record<string, MenuItem[]>>`.
+Finite names such as `Current<'primary' | 'footer'>` remain required properties.
+Before dynamic lookup, use an own-property check: JavaScript objects may inherit
+properties, and the server can omit or change configured menu names.
+
 ## Compatibility
 
 The client versions independently of the PHP packages. Use the client version

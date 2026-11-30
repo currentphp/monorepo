@@ -17,6 +17,9 @@ final class DerivedMenu
     /** @var array<string, list<Closure(Context): mixed>> */
     private array $exceptWhen = [];
 
+    /** @var list<string> */
+    private array $exceptWhenIds = [];
+
     /**
      * @internal Created by MenuRegistry::derive().
      *
@@ -57,7 +60,11 @@ final class DerivedMenu
     public function exceptWhen(string $pageId, callable $predicate): self
     {
         ($this->assertMutable)();
-        $this->exceptWhen[$pageId][] = Closure::fromCallable($predicate);
+        $key = self::key($pageId);
+        $this->exceptWhen[$key][] = Closure::fromCallable($predicate);
+        if (! in_array($pageId, $this->exceptWhenIds, true)) {
+            $this->exceptWhenIds[] = $pageId;
+        }
 
         return $this;
     }
@@ -77,8 +84,23 @@ final class DerivedMenu
      *
      * @return list<string>
      */
+    public function conditionalExclusionIds(): array
+    {
+        return $this->exceptWhenIds;
+    }
+
+    /**
+     * @internal Read by MenuRegistry when it finalizes.
+     *
+     * @return list<string>
+     */
     public function exclusions(): array
     {
         return $this->except;
+    }
+
+    private static function key(string $pageId): string
+    {
+        return "\0page:id:".$pageId;
     }
 }

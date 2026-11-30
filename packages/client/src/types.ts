@@ -51,7 +51,9 @@ type BaseCurrent<MenuName extends string = string> = {
     subject: Subject | null;
     /** Empty on unregistered routes. */
     breadcrumbs: Breadcrumb[];
-    menus: Record<MenuName, MenuItem[]>;
+    menus: string extends MenuName
+        ? Partial<Record<string, MenuItem[]>>
+        : Record<MenuName, MenuItem[]>;
 };
 
 /** Independently selected CurrentProps builder options. */

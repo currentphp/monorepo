@@ -116,3 +116,18 @@ test('current:menus lists request-time exclusions without running them', functio
     expect($menu['exceptWhen'])->toBe(['billing'])
         ->and($menu['entries'][1]['visibility'])->toBeTrue();
 });
+
+test('numeric page IDs remain strings in menu inspection', function () {
+    app(PageRegistry::class)->register(
+        Page::make('2')->label('Numeric'),
+    );
+    app(MenuRegistry::class)->derive('primary', '2')
+        ->exceptWhen('2', fn (): bool => true);
+
+    Artisan::call('current:menus primary --json');
+    $menu = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)[0];
+
+    expect($menu['exceptWhen'])->toBe(['2'])
+        ->and($menu['entries'][0]['id'])->toBe('2')
+        ->and($menu['entries'][0]['visibility'])->toBeTrue();
+});
