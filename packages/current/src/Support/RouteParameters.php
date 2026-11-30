@@ -17,14 +17,15 @@ final class RouteParameters
      * @param  Closure(TArgument): mixed  $callback
      * @param  TArgument  $argument  The request Context for pages, the object for subjects.
      * @param  string  $owner  Names the page or subject in error messages.
+     * @param  list<mixed>|null  $arguments  Optional explicit callback arguments for arity-aware callables.
      * @return array<string, mixed>
      *
      * @throws ResolutionFailed If the callback throws or does not return an array keyed by parameter name.
      */
-    public static function resolve(Closure $callback, mixed $argument, string $owner): array
+    public static function resolve(Closure $callback, mixed $argument, string $owner, ?array $arguments = null): array
     {
         try {
-            $mapped = $callback($argument);
+            $mapped = $callback(...($arguments ?? [$argument]));
         } catch (Throwable $exception) {
             throw new ResolutionFailed("Could not resolve route parameters for {$owner}: {$exception->getMessage()}", 0, $exception);
         }

@@ -105,6 +105,19 @@ test('pages take the presented kind icon unless they have their own', function (
     expect(array_map(fn ($crumb) => $crumb->icon, Current::breadcrumbs()))->toBe(['stack', 'folder', 'check']);
 });
 
+test('blank subject label fallbacks fail only when resolved as a title', function () {
+    app()->forgetScopedInstances();
+    $registry = new SubjectRegistry(app(PageRegistry::class));
+    $registry->register(
+        Subject::make('project')->for(Project::class)->label(fn (): string => ' '),
+        Subject::make('task')->for(Task::class)->label(fn (): string => 'Task'),
+    );
+    app()->instance(SubjectRegistry::class, $registry);
+
+    expect(fn () => app(Subjects::class)->title(mission()))
+        ->toThrow(ResolutionFailed::class, "Title callback for subject 'project' must return a non-empty string.");
+});
+
 test('invalid subject titles and descriptions fail with the subject named', function () {
     app()->forgetScopedInstances();
     $registry = new SubjectRegistry(app(PageRegistry::class));

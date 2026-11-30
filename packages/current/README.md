@@ -611,8 +611,12 @@ public function boot(ActionRegistry $actions): void
   name, such as `task.archive`, and must be unique.
 - `route($name, $method = 'GET', $parameters = null)`: a subject action passes
   the subject as the parameter named after its kind unless the callback maps
-  it; a page action forwards the current request's parameters. Only
-  parameters the route declares are used.
+  it. One-argument subject callbacks receive the subject; callbacks declaring
+  a second parameter or accepting variadics receive the subject and `Context`.
+  A page action callback receives `Context`. Without a mapping, a page action
+  forwards the current request's parameters. A mapping replaces rather than
+  merges with the default parameter source. Only parameters the route declares
+  are used.
 - Callbacks receive the subject then the `Context` for subject actions, and
   the `Context` alone for page actions.
 - `visibleWhen()` returns a bool; false leaves the action out entirely.

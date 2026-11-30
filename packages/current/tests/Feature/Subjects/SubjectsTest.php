@@ -8,6 +8,7 @@ use Current\Facades\Current;
 use Current\Pages\Page;
 use Current\Pages\PageRegistry;
 use Current\Subjects\Subject;
+use Current\Subjects\SubjectItem;
 use Current\Subjects\SubjectRegistry;
 use Current\Subjects\Subjects;
 use Current\Testing\InteractsWithCurrent;
@@ -84,6 +85,13 @@ test('the current subject is the active page subject, or the nearest ancestor su
 
 test('there is no current subject outside a request', function () {
     expect(Current::subject())->toBeNull();
+});
+
+test('subject keys escape kind and ID components without colliding', function () {
+    expect((new SubjectItem('project', '42', 'Project', null))->key())->toBe('project:42')
+        ->and((new SubjectItem('a:b', 'c', 'First', null))->key())->toBe('a%3Ab:c')
+        ->and((new SubjectItem('a', 'b:c', 'Second', null))->key())->toBe('a:b%3Ac')
+        ->and((new SubjectItem('a%b', 'c', 'Percent', null))->key())->toBe('a%25b:c');
 });
 
 test('any object resolves to its subject and canonical URL', function () {

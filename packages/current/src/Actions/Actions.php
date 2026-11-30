@@ -17,6 +17,7 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Routing\Router;
+use ReflectionFunction;
 use Throwable;
 
 /**
@@ -149,7 +150,7 @@ final class Actions
                 continue;
             }
 
-            [$enabled, $reason] = $this->availability($action, $arguments, $context, $subject, $explicit);
+            [$enabled, $reason] = $this->availability($action, $arguments, $context, $subject);
             $url = $this->url($action, $context, $subject);
 
             $items[] = new ActionItem(
@@ -192,12 +193,12 @@ final class Actions
      *
      * @throws ResolutionFailed
      */
-    private function availability(ActionDefinition $action, array $arguments, Context $context, ?object $subject, bool $explicit): array
+    private function availability(ActionDefinition $action, array $arguments, Context $context, ?object $subject): array
     {
         $id = $action->id();
         if ($action->ability !== null) {
             try {
-                $gate = $explicit || $context->user !== null ? $this->gate->forUser($context->user) : $this->gate;
+                $gate = $this->gate->forUser($context->user);
                 $response = $gate->inspect($action->ability, $subject === null ? [] : [$subject]);
             } catch (Throwable $exception) {
                 throw new ResolutionFailed("Could not check ability '{$action->ability}' for action '{$id}': {$exception->getMessage()}", 0, $exception);
@@ -228,14 +229,52 @@ final class Actions
     {
         $id = $action->id();
         if ($subject === null) {
-            $available = $context->parameters();
+            $available = $action->routeParameters === null
+                ? $context->parameters()
+                : RouteParameters::resolve(
+                    $action->routeParameters,
+                    $context,
+                    "action '{$id}'",
+                    self::pageParameterArguments($action->routeParameters, $context),
+                );
         } elseif ($action->routeParameters === null) {
             $available = [(string) $action->kind => $subject];
         } else {
-            $available = RouteParameters::resolve($action->routeParameters, $subject, "action '{$id}'");
+            $available = RouteParameters::resolve(
+                $action->routeParameters,
+                $subject,
+                "action '{$id}'",
+                self::subjectParameterArguments($action->routeParameters, $subject, $context),
+            );
         }
 
         return $this->destinations->generate($action->routeName, $available, "action '{$id}'");
+    }
+
+    /** @return list<mixed> */
+    private static function pageParameterArguments(Closure $callback, Context $context): array
+    {
+        $reflection = new ReflectionFunction($callback);
+
+        return $reflection->getNumberOfParameters() === 0
+            ? []
+            : [$context];
+    }
+
+    /** @return list<mixed> */
+    private static function subjectParameterArguments(Closure $callback, object $subject, Context $context): array
+    {
+        $reflection = new ReflectionFunction($callback);
+        $parameters = $reflection->getNumberOfParameters();
+
+        if ($parameters === 0) {
+            return [];
+        }
+        if ($parameters === 1 && ! $reflection->isVariadic()) {
+            return [$subject];
+        }
+
+        return [$subject, $context];
     }
 
     /**

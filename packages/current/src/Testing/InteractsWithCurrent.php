@@ -83,7 +83,7 @@ trait InteractsWithCurrent
     public function assertCurrentSubject(?string $kind, ?string $id = null): static
     {
         $subject = Current::subject();
-        $actual = $subject?->key() ?? 'none';
+        $actual = $subject === null ? 'none' : "{$subject->kind}:{$subject->id}";
         $expected = $kind === null ? 'none' : ($id === null ? "{$kind}:*" : "{$kind}:{$id}");
         $matches = $kind === null
             ? $subject === null
