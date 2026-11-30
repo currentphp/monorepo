@@ -40,6 +40,10 @@ for what each opt-in adds.
 
 ### Dynamic menu names
 
+The undefined-aware lookup behavior below is unreleased. The client 0.1.0
+source tag retains the earlier broad `Record` type; check dynamic lookups at
+runtime there too.
+
 ```ts
 import type { Current } from '@currentphp/client';
 

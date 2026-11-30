@@ -6,5 +6,5 @@ namespace Current\Exceptions;
 
 use Throwable;
 
-/** Marker for every exception Current throws; catch it to handle all Current errors. */
+/** Marker for expected Current domain exceptions, not every PHP or dependency error. */
 interface CurrentException extends Throwable {}

@@ -49,6 +49,31 @@ final class ResolutionAmbiguousObject implements ResolutionAmbiguousFirst, Resol
     }
 }
 
+final class ResolutionScalarKey implements UrlRoutable
+{
+    public function __construct(private mixed $key) {}
+
+    public function getRouteKey(): mixed
+    {
+        return $this->key;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'id';
+    }
+
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        return null;
+    }
+
+    public function resolveChildRouteBinding($childType, $value, $field): ?self
+    {
+        return null;
+    }
+}
+
 beforeEach(function () {
     Route::bind('project', fn (): Project => new Project(['id' => 42, 'name' => 'Apollo']));
     Route::middleware(SubstituteBindings::class)->group(function () {
@@ -71,6 +96,30 @@ beforeEach(function () {
     app(ActionRegistry::class)->register(
         Action::make('edit')->for('project')->label('Edit')->route('projects.edit'),
     );
+});
+
+test('subject IDs normalize scalar route keys to strings', function (mixed $key, string $expected) {
+    app(SubjectRegistry::class)->register(
+        Subject::make('scalar')->for(ResolutionScalarKey::class)->label(fn (): string => 'Scalar'),
+    );
+
+    $subject = app(Subjects::class)->of(new ResolutionScalarKey($key));
+
+    expect($subject->id)->toBe($expected);
+})->with([
+    'false' => [false, ''],
+    'zero integer' => [0, '0'],
+    'zero string' => ['0', '0'],
+    'true' => [true, '1'],
+]);
+
+test('subject IDs reject non-scalar route keys', function () {
+    app(SubjectRegistry::class)->register(
+        Subject::make('scalar')->for(ResolutionScalarKey::class)->label(fn (): string => 'Scalar'),
+    );
+
+    expect(fn () => app(Subjects::class)->of(new ResolutionScalarKey(null)))
+        ->toThrow(ResolutionFailed::class, "Subject 'scalar' has a route key that is not a scalar.");
 });
 
 test('every subject consumer rejects a bound object of the wrong registered class', function (Closure $read) {

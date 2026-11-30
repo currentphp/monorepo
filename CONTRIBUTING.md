@@ -114,6 +114,9 @@ What the maintainers support, and what a release may change:
   objects such as `Breadcrumb` and `MenuItem`. The core's
   `tests/Unit/PublicApiTest.php` lists the supported symbols, so any change to
   the list is deliberate and reviewed.
+- **Commands:** documented command names, options, exit behavior, and JSON
+  output are supported interfaces even when their PHP command classes are
+  internal. Human formatting may evolve while preserving its documented meaning.
 - **Internal:** anything marked `@internal`, such as constructors of objects
   the package creates, registry methods only readers use, and builder hooks.
   It may change in any release. PHPStan's `internalTag` feature toggle reports

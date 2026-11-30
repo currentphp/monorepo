@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Changed
+### Breaking
 
 - Dynamic and template-pattern menu lookups may be `undefined`, even without
   `noUncheckedIndexedAccess`. Check for a menu before using it. Finite named

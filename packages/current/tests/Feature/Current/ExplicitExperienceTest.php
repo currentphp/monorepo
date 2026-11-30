@@ -118,6 +118,14 @@ test('multiple explicit readers leave ambient transport and each other unchanged
         ->and(request()->route()->getName())->toBe('component.update');
 });
 
+test('an explicit context distinguishes a present null parameter from an absent parameter', function () {
+    $context = Current::forPage('structural', ['optional' => null])->context();
+
+    expect($context->parameter('optional'))->toBeNull()
+        ->and(fn () => $context->parameter('missing'))
+        ->toThrow(ResolutionFailed::class, "Active page 'structural' is missing route parameter 'missing'.");
+});
+
 test('explicit navigation and actions use the logical page and its bound values on another endpoint', function () {
     $this->app['router']->matched(fn ($event) => $event->request->setUserResolver(fn () => new GenericUser(['id' => 'alice'])));
     $this->post('/component-update')->assertOk();

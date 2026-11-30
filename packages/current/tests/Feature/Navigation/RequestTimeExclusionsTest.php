@@ -6,6 +6,7 @@ use Current\Context;
 use Current\Exceptions\InvalidDefinition;
 use Current\Exceptions\ResolutionFailed;
 use Current\Facades\Current;
+use Current\Navigation\MenuEntry;
 use Current\Navigation\MenuRegistry;
 use Current\Pages\Page;
 use Current\Pages\PageRegistry;
@@ -130,4 +131,23 @@ test('numeric page IDs remain strings in menu inspection', function () {
     expect($menu['exceptWhen'])->toBe(['2'])
         ->and($menu['entries'][0]['id'])->toBe('2')
         ->and($menu['entries'][0]['visibility'])->toBeTrue();
+});
+
+test('numeric names resolve explicit menus', function (string $name) {
+    app(MenuRegistry::class)->define($name, MenuEntry::page('dashboard'));
+
+    $this->get('/dashboard')->assertOk();
+
+    expect(array_column(Current::menu($name), 'pageId'))->toBe(['dashboard']);
+})->with(['zero' => '0', 'integer-like' => '2']);
+
+test('numeric page IDs respect request-time exclusions', function () {
+    app(PageRegistry::class)->register(Page::make('2')->label('Numeric'));
+    app(MenuRegistry::class)->derive('primary', '2')->exceptWhen('2', ownerOnly(...));
+
+    $this->get('/dashboard')->assertOk();
+    expect(Current::menu('primary'))->toBe([]);
+
+    $this->get('/dashboard', ['X-Owner' => 'yes'])->assertOk();
+    expect(array_column(Current::menu('primary'), 'pageId'))->toBe(['2']);
 });

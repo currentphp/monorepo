@@ -157,6 +157,32 @@ test('page route parameter mappings replace the default source and receive conte
         ->and($actions[0]->url)->toBe('http://localhost/projects/77/edit');
 });
 
+test('zero-argument subject and page route mappings receive no arguments', function () {
+    $argumentCounts = [];
+    app(ActionRegistry::class)->register(
+        Action::make('mapped')->for('project')->label('Subject')
+            ->route('projects.edit', 'GET', function () use (&$argumentCounts): array {
+                $argumentCounts[] = func_num_args();
+
+                return ['project' => 77];
+            }),
+        Action::make('mapped')->on('projects.edit')->label('Page')
+            ->route('projects.edit', 'GET', function () use (&$argumentCounts): array {
+                $argumentCounts[] = func_num_args();
+
+                return ['project' => 77];
+            }),
+    );
+    $this->get('/projects/42/edit')->assertOk();
+
+    $actions = Current::actions();
+
+    expect(array_column($actions, 'url'))->toBe([
+        'http://localhost/projects/77/edit',
+        'http://localhost/projects/77/edit',
+    ])->and($argumentCounts)->toBe([0, 0]);
+});
+
 test('a failing page route mapping reports the action and original error', function () {
     app(ActionRegistry::class)->register(
         Action::make('edit')->on('projects.edit')->label('Edit')

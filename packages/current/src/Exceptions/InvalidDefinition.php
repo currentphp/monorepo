@@ -7,7 +7,7 @@ namespace Current\Exceptions;
 use LogicException;
 
 /**
- * A page or menu declaration is invalid, or was registered too late.
+ * A page, menu, subject, or action declaration is invalid or was registered too late.
  *
  * Raised while registering or finalizing declarations, or when a declaration
  * references something that does not exist, such as an unknown route.

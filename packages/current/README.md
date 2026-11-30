@@ -509,7 +509,10 @@ public function boot(SubjectRegistry $subjects, PageRegistry $pages): void
   has no URL.
 - Subject classes must be routable (`UrlRoutable`, such as Eloquent models):
   identity is the kind plus the route key, `project:42`. Two kinds cannot
-  share a class or a class hierarchy.
+  share a class or a class hierarchy. If an object matches multiple unrelated
+  registered kinds, object-based subject and action reads raise
+  `ResolutionFailed` instead of choosing one. A page explicitly presenting a
+  kind uses that declared kind.
 
 Subject declaration validity is shared by page, subject, and action readers:
 classes must be routable, and presenting routes must declare their subject
@@ -624,13 +627,14 @@ public function boot(ActionRegistry $actions): void
   the subject as the parameter named after its kind unless the callback maps
   it. One-argument subject callbacks receive the subject; callbacks declaring
   a second parameter or accepting variadics receive the subject and `Context`.
-  A page action callback receives `Context`. Without a mapping, a page action
+  Zero-argument mappings receive no arguments. A page action mapping that
+  accepts an argument receives `Context`. Without a mapping, a page action
   forwards the current request's parameters. A mapping replaces rather than
   merges with the default parameter source. Only parameters the route declares
   are used. Previously ignored page-action mappings now change the resulting
   URLs; review any existing mappings when upgrading.
-- Callbacks receive the subject then the `Context` for subject actions, and
-  the `Context` alone for page actions. For non-route subject callbacks, wrap
+- Other callbacks receive the subject then the `Context` for subject actions,
+  and the `Context` alone for page actions. For non-route subject callbacks, wrap
   strict one-argument callables, such as internal PHP functions, in a closure
   that accepts both arguments:
 
@@ -669,13 +673,15 @@ page, so you can hide or disable it.
 
 ## Errors
 
-Every exception implements `Current\Exceptions\CurrentException` and extends
-`LogicException`:
+Expected Current domain exceptions implement
+`Current\Exceptions\CurrentException` and extend `LogicException`. Other PHP,
+Laravel, or dependency errors are not guaranteed to implement that marker:
 
-- `InvalidDefinition`: a page or menu declaration is invalid, was registered
-  after the registries were read, or references an unknown route, parent, or
-  page.
-- `ResolutionFailed`: output could not be resolved for the request, such as a
+- `InvalidDefinition`: a page, menu, subject, or action declaration is invalid,
+  was registered after the registries were read, or references an unknown route,
+  parent, or page.
+- `ResolutionFailed`: output could not be resolved for a request or explicit
+  reader, such as a
   failing or invalid label, route-parameter, or visibility callback, a missing
   route parameter, a URL generation failure, or an unknown menu. The original
   exception is kept as the previous exception.

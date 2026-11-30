@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Changed
+### Breaking
 
 - Subject `key()` escapes `%` and `:` in each component. Migrate stored keys
   using the original kind and ID; ambiguous old concatenated keys cannot always
@@ -20,11 +20,15 @@
   have null values with their dynamic flags set. Menu inspection reports
   inherited dynamic labels and page or subject icons. Consumers of inspection
   JSON should handle these corrected values.
+- Reject object-based subject matches when multiple registered kinds accept the
+  object. Make kinds unambiguous for object-based reads; page-based reads still
+  use the explicitly presented kind.
+- Evaluate action Gate abilities for the user in the supplied context, including
+  a guest context. Review action availability where the request user and
+  authenticated guard differ; routes must still authorize execution.
 
 ### Fixed
 
-- Reject ambiguous object-based subject matches and evaluate action Gate
-  abilities for the user in the supplied context, including a guest context.
 - Preserve numeric-string menu names and page IDs in menu resolution and
   inspection, including conditional exclusion IDs in JSON.
 - Reject an invalid Inertia `menus()` batch without adding any names from that

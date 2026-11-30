@@ -88,10 +88,11 @@ final class Action
      * A subject action passes the subject as the route parameter named after
      * its kind, unless the callback maps the subject to parameters. One-argument
      * subject callbacks receive the subject; callbacks declaring a second
-     * parameter or accepting variadics receive the subject and Context. A page
-     * action mapping receives Context; without a mapping it forwards the current
-     * request's parameters. A mapping replaces the default parameter source.
-     * Only parameters the route declares are used.
+     * parameter or accepting variadics receive the subject and Context.
+     * Zero-argument mappings receive no arguments. A page action mapping that
+     * accepts an argument receives Context; without a mapping it forwards the
+     * current request's parameters. A mapping replaces the default parameter
+     * source. Only parameters the route declares are used.
      */
     public function route(string $name, string $method = 'GET', ?callable $parameters = null): self
     {

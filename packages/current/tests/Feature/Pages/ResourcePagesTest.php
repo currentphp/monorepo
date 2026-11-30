@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Current\Context;
 use Current\Exceptions\ResolutionFailed;
+use Current\Facades\Current;
 use Current\Navigation\Navigation;
 use Current\Pages\Page;
 use Current\Pages\PageRegistry;
@@ -100,6 +101,15 @@ test('destination mappings forward declared domain and path parameters but not e
     $page = app(PageRegistry::class)->page('tenant.project');
 
     expect($pages->url($page, new Context(null, [])))->toBe('http://acme.example.test/projects/42');
+});
+
+test('default context parameters supply destination domain and path without extras', function () {
+    Route::domain('{tenant}.example.test')->get('/projects/{project}', fn () => 'project')->name('tenant.project');
+    app(PageRegistry::class)->register(Page::make('tenant.project')->route('tenant.project'));
+
+    $reader = Current::forPage('tenant.project', ['tenant' => 'acme', 'project' => '42', 'extra' => 'ignored']);
+
+    expect($reader->breadcrumbs()[0]->url)->toBe('http://acme.example.test/projects/42');
 });
 
 test('missing destination parameters identify the page and route', function () {
