@@ -19,6 +19,7 @@ jobs:
       APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
     steps:
       - uses: actions/checkout@v7
+      - run: touch .env
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
