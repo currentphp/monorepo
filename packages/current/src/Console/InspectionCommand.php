@@ -19,10 +19,16 @@ abstract class InspectionCommand extends Command
     {
         $problems = $inspector->problems();
         foreach ($problems as $problem) {
-            $this->components->error($problem);
+            $this->writeError($problem);
         }
 
         return $problems !== [];
+    }
+
+    /** Write an expected validation failure without reserving stdout. */
+    protected function writeError(string $message): void
+    {
+        fwrite(STDERR, $message.PHP_EOL);
     }
 
     /**

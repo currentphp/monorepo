@@ -139,10 +139,11 @@ trait InteractsWithCurrent
     /** Assert that the request's actions include this action ID, such as `task.archive`. */
     public function assertActionHas(string $id): static
     {
-        Assert::assertNotNull($this->findAction($id), sprintf(
+        $actions = Current::actions();
+        Assert::assertNotNull($this->findActionIn($actions, $id), sprintf(
             "Expected action '%s', but the actions were [%s].",
             $id,
-            $this->describeActions(),
+            $this->describeActions($actions),
         ));
 
         return $this;
@@ -151,10 +152,11 @@ trait InteractsWithCurrent
     /** Assert that the request's actions leave out this action ID, as when visibleWhen() hides it. */
     public function assertActionMissing(string $id): static
     {
-        Assert::assertNull($this->findAction($id), sprintf(
+        $actions = Current::actions();
+        Assert::assertNull($this->findActionIn($actions, $id), sprintf(
             "Expected no action '%s', but the actions were [%s].",
             $id,
-            $this->describeActions(),
+            $this->describeActions($actions),
         ));
 
         return $this;
@@ -196,7 +198,13 @@ trait InteractsWithCurrent
 
     private function findAction(string $id): ?ActionItem
     {
-        foreach (Current::actions() as $action) {
+        return $this->findActionIn(Current::actions(), $id);
+    }
+
+    /** @param list<ActionItem> $actions */
+    private function findActionIn(array $actions, string $id): ?ActionItem
+    {
+        foreach ($actions as $action) {
             if ($action->id === $id) {
                 return $action;
             }
@@ -205,11 +213,12 @@ trait InteractsWithCurrent
         return null;
     }
 
-    private function describeActions(): string
+    /** @param list<ActionItem> $actions */
+    private function describeActions(array $actions): string
     {
         return implode(', ', array_map(
             fn (ActionItem $action): string => $action->id.($action->enabled ? '' : ' (disabled)'),
-            Current::actions(),
+            $actions,
         ));
     }
 

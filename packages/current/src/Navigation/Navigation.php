@@ -117,7 +117,7 @@ final readonly class Navigation
                 continue;
             }
             // Guard before resolving the page's label, URL, or descendants.
-            foreach ($excludedWhen[$page->id] ?? [] as $predicate) {
+            foreach ($excludedWhen[self::pageKey($page->id)] ?? [] as $predicate) {
                 if ($this->predicate($predicate, $context, "menu '{$name}' exclusion of page '{$page->id}'", 'exclusion')) {
                     continue 2;
                 }
@@ -177,6 +177,11 @@ final readonly class Navigation
         }
 
         return $items;
+    }
+
+    private static function pageKey(string $pageId): string
+    {
+        return "\0page:id:".$pageId;
     }
 
     /**

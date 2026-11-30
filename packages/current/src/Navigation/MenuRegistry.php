@@ -29,6 +29,9 @@ final class MenuRegistry
     /** @var array<string, array<string, list<Closure(Context): mixed>>> */
     private array $conditionalExclusions = [];
 
+    /** @var array<string, list<string>> */
+    private array $conditionalExclusionIds = [];
+
     /** @var array<string, list<MenuEntryDefinition>> */
     private array $defined = [];
 
@@ -49,10 +52,11 @@ final class MenuRegistry
     {
         $this->assertMutable();
         $this->assertName($name);
-        $this->derived[$name] = array_values($roots);
+        $key = self::key($name);
+        $this->derived[$key] = array_values($roots);
         $this->names[] = $name;
 
-        return $this->derivedMenus[$name] = new DerivedMenu($this->assertMutable(...));
+        return $this->derivedMenus[$key] = new DerivedMenu($this->assertMutable(...));
     }
 
     /**
@@ -67,7 +71,7 @@ final class MenuRegistry
     {
         $this->assertMutable();
         $this->assertName($name);
-        $this->defined[$name] = array_map(fn (MenuEntry $entry): MenuEntryDefinition => $this->snapshot($entry, []), array_values($entries));
+        $this->defined[self::key($name)] = array_map(fn (MenuEntry $entry): MenuEntryDefinition => $this->snapshot($entry, []), array_values($entries));
         $this->names[] = $name;
 
         return new DefinedMenu;
@@ -94,21 +98,25 @@ final class MenuRegistry
 
         $exclusions = [];
         $conditional = [];
-        foreach ($this->derived as $name => $roots) {
+        $conditionalIds = [];
+        foreach ($this->derived as $nameKey => $roots) {
+            $name = self::name($nameKey);
             $seen = [];
             foreach ($roots as $id) {
                 $page = $pages[$id] ?? throw new InvalidDefinition("Menu '{$name}' references unknown page '{$id}'.");
                 $this->validateBranch($name, $page, $seen);
             }
-            $exclusions[$name] = $this->derivedMenus[$name]->exclusions();
-            $conditional[$name] = $this->derivedMenus[$name]->conditionalExclusions();
-            foreach ([...$exclusions[$name], ...array_keys($conditional[$name])] as $id) {
+            $exclusions[$name] = $this->derivedMenus[$nameKey]->exclusions();
+            $conditional[$name] = $this->derivedMenus[$nameKey]->conditionalExclusions();
+            $conditionalIds[$name] = $this->derivedMenus[$nameKey]->conditionalExclusionIds();
+            foreach ([...$exclusions[$name], ...$this->derivedMenus[$nameKey]->conditionalExclusionIds()] as $id) {
                 if (! isset($pages[$id])) {
                     throw new InvalidDefinition("Menu '{$name}' excludes unknown page '{$id}'.");
                 }
             }
         }
-        foreach ($this->defined as $name => $entries) {
+        foreach ($this->defined as $nameKey => $entries) {
+            $name = self::name($nameKey);
             $seenPages = [];
             $seenGroups = [];
             $this->validateEntries($name, $entries, $pages, $seenPages, $seenGroups);
@@ -116,6 +124,7 @@ final class MenuRegistry
 
         $this->exclusions = $exclusions;
         $this->conditionalExclusions = $conditional;
+        $this->conditionalExclusionIds = $conditionalIds;
         $this->finalized = true;
     }
 
@@ -148,11 +157,12 @@ final class MenuRegistry
     public function roots(string $name): array
     {
         $this->finalize();
-        if (! array_key_exists($name, $this->derived)) {
+        $key = self::key($name);
+        if (! array_key_exists($key, $this->derived)) {
             throw new ResolutionFailed("Unknown menu '{$name}'.");
         }
 
-        return array_map(fn (string $id): PageDefinition => $this->pages->page($id), $this->derived[$name]);
+        return array_map(fn (string $id): PageDefinition => $this->pages->page($id), $this->derived[$key]);
     }
 
     /**
@@ -190,6 +200,18 @@ final class MenuRegistry
     }
 
     /**
+     * @internal Read by the inspection commands.
+     *
+     * @return list<string>
+     */
+    public function conditionalExclusionIds(string $name): array
+    {
+        $this->finalize();
+
+        return $this->conditionalExclusionIds[$name] ?? throw new ResolutionFailed("Unknown menu '{$name}'.");
+    }
+
+    /**
      * Read explicit entries without resolving request-dependent values.
      *
      * @internal Read by Navigation.
@@ -202,14 +224,27 @@ final class MenuRegistry
     public function entries(string $name): ?array
     {
         $this->finalize();
-        if (array_key_exists($name, $this->defined)) {
-            return $this->defined[$name];
+        $key = self::key($name);
+        if (array_key_exists($key, $this->defined)) {
+            return $this->defined[$key];
         }
-        if (! array_key_exists($name, $this->derived)) {
+        if (! array_key_exists($key, $this->derived)) {
             throw new ResolutionFailed("Unknown menu '{$name}'.");
         }
 
         return null;
+    }
+
+    private static function key(string $name): string
+    {
+        return "\0menu:name:".$name;
+    }
+
+    private static function name(string $key): string
+    {
+        return str_starts_with($key, "\0menu:name:")
+            ? substr($key, 11)
+            : $key;
     }
 
     private function assertMutable(): void
@@ -221,7 +256,8 @@ final class MenuRegistry
 
     private function assertName(string $name): void
     {
-        if (trim($name) === '' || array_key_exists($name, $this->derived) || array_key_exists($name, $this->defined)) {
+        $key = self::key($name);
+        if (trim($name) === '' || array_key_exists($key, $this->derived) || array_key_exists($key, $this->defined)) {
             throw new InvalidDefinition("Menu '{$name}' must have a unique, non-empty name.");
         }
     }

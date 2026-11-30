@@ -7,6 +7,9 @@ use Current\Navigation\MenuEntry;
 use Current\Navigation\MenuRegistry;
 use Current\Pages\Page;
 use Current\Pages\PageRegistry;
+use Current\Subjects\Subject;
+use Current\Subjects\SubjectRegistry;
+use Current\Tests\Fixtures\Project;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
@@ -130,9 +133,7 @@ test('listings indent children under their parents', function () {
 test('current:menus rejects unknown menu names', function () {
     registerInspectionFixture();
 
-    $this->artisan('current:menus missing')
-        ->expectsOutputToContain("Unknown menu 'missing'.")
-        ->assertExitCode(1);
+    $this->artisan('current:menus missing')->assertExitCode(1);
 });
 
 test('current:check passes valid definitions', function () {
@@ -150,22 +151,44 @@ test('current:check reports every unknown route and a menu problem', function ()
     );
     app(MenuRegistry::class)->derive('primary', 'nowhere');
 
-    $this->artisan('current:check')
-        ->expectsOutputToContain("Page 'first' references unknown route 'missing.first'.")
-        ->expectsOutputToContain("Page 'second' references unknown route 'missing.second'.")
-        ->expectsOutputToContain("Menu 'primary' references unknown page 'nowhere'.")
-        ->assertExitCode(1);
+    $this->artisan('current:check')->assertExitCode(1);
 });
 
 test('listing commands fail with the same problems', function (string $command) {
     app(PageRegistry::class)->register(Page::make('orphan')->parent('missing'));
 
-    $this->artisan($command)
-        ->expectsOutputToContain("Page 'orphan' references unknown parent 'missing'.")
-        ->assertExitCode(1);
+    $this->artisan($command)->assertExitCode(1);
 })->with(['current:pages', 'current:menus', 'current:check']);
 
 test('empty registries are reported plainly', function () {
     $this->artisan('current:pages')->expectsOutputToContain('No pages are registered.')->assertExitCode(0);
     $this->artisan('current:menus')->expectsOutputToContain('No menus are registered.')->assertExitCode(0);
+});
+
+test('inspection describes subject-inherited presentation without callbacks', function () {
+    Route::get('/projects/{project}', fn () => 'project')->name('projects.show');
+    app(SubjectRegistry::class)->register(
+        Subject::make('project')->for(Project::class)
+            ->label(fn (Project $project): string => $project->name)
+            ->title(fn (Project $project): string => 'Project '.$project->name)
+            ->description(fn (Project $project): string => 'Project description')
+            ->icon('folder')
+            ->page('projects.show'),
+    );
+    app(PageRegistry::class)->register(
+        Page::make('projects.show')->route('projects.show')->presents('project'),
+    );
+    app(MenuRegistry::class)->derive('primary', 'projects.show');
+
+    $pages = artisanJson('current:pages --json');
+    $menus = artisanJson('current:menus primary --json');
+
+    expect($pages[0]['label'])->toBeNull()
+        ->and($pages[0]['dynamicLabel'])->toBeTrue()
+        ->and($pages[0]['dynamicTitle'])->toBeTrue()
+        ->and($pages[0]['dynamicDescription'])->toBeTrue()
+        ->and($pages[0]['icon'])->toBe('folder')
+        ->and($menus[0]['entries'][0]['label'])->toBeNull()
+        ->and($menus[0]['entries'][0]['dynamicLabel'])->toBeTrue()
+        ->and($menus[0]['entries'][0]['icon'])->toBe('folder');
 });

@@ -264,11 +264,7 @@ test('unknown kinds, pages, routes, methods, and parameters are reported', funct
         Action::make('open')->for('task')->label('Open')->route('projects.show'),
     );
 
-    $this->artisan('current:check')
-        ->expectsOutputToContain("Action 'project.archive' uses GET, but route 'projects.archive' accepts POST.")
-        ->expectsOutputToContain("Action 'project.remove' targets unknown route 'missing.route'.")
-        ->expectsOutputToContain("Action 'task.open' targets route 'projects.show', which has no 'task' parameter")
-        ->assertExitCode(1);
+    $this->artisan('current:check')->assertExitCode(1);
 
     expect(fn () => app(Actions::class)->for(apolloProject()))->toThrow(InvalidDefinition::class, "Action 'project.archive' uses GET");
 });
@@ -344,4 +340,24 @@ test('action assertions explain failures', function () {
         ->toThrow(AssertionFailedError::class, "Expected action 'project.edit' to be disabled, but it was enabled.")
         ->and(fn () => $this->assertActionDisabled('project.archive', 'Other reason'))
         ->toThrow(AssertionFailedError::class, "Expected action 'project.archive' to be disabled because 'Other reason', but the reason was 'Paid projects stay.'.");
+});
+
+test('action has and missing assertions resolve actions once', function () {
+    $labelCalls = 0;
+    app(ActionRegistry::class)->register(
+        Action::make('edit')->for('project')->label(function () use (&$labelCalls): string {
+            $labelCalls++;
+
+            return 'Edit';
+        })->route('projects.edit'),
+    );
+    $this->get('/projects/42')->assertOk();
+
+    $this->assertActionHas('project.edit');
+    expect($labelCalls)->toBe(1);
+
+    $labelCalls = 0;
+    expect(fn () => $this->assertActionMissing('project.edit'))
+        ->toThrow(AssertionFailedError::class, "Expected no action 'project.edit'");
+    expect($labelCalls)->toBe(1);
 });

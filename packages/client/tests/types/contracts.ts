@@ -90,6 +90,10 @@ type InvalidFeature = Current<'primary', 'everything'>;
 declare const base: Current<'primary'>;
 // @ts-expect-error Unknown menu names are rejected.
 base.menus.footer;
+declare const broad: Current;
+const broadMenu: import('../../src/index').MenuItem[] | undefined = broad.menus.missing;
+// @ts-expect-error Broad dynamic names may be absent.
+const broadMenuArray: import('../../src/index').MenuItem[] = broad.menus.missing;
 declare const complete: Current<'primary', 'subjectPresentation' | 'pagePresentation' | 'actions'>;
 const pageTitle: string | null = complete.title;
 if (complete.subject) { const subjectTitle: string = complete.subject.title; }

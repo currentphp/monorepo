@@ -156,7 +156,7 @@ final readonly class Inspector
         }
 
         $except = $this->menus->exclusions($name);
-        $exceptWhen = array_keys($this->menus->conditionalExclusions($name));
+        $exceptWhen = $this->menus->conditionalExclusionIds($name);
         $roots = array_values(array_filter(
             $this->menus->roots($name),
             fn (PageDefinition $page): bool => ! in_array($page->id, $except, true),
@@ -175,6 +175,10 @@ final readonly class Inspector
     /** @return PageNode */
     private function page(PageDefinition $page): array
     {
+        $presents = $page->presents === null
+            ? null
+            : $this->subjectRegistry->kind($page->presents);
+
         return [
             'id' => $page->id,
             // A page that presents a subject without its own label takes the subject's, per request.
@@ -182,12 +186,13 @@ final readonly class Inspector
             'dynamicLabel' => ! is_string($page->label) || ($page->presents !== null && ! $page->labelled),
             // Null with dynamicTitle false means the title is the label.
             'title' => is_string($page->title) ? $page->title : null,
-            'dynamicTitle' => $page->title instanceof Closure,
+            'dynamicTitle' => $page->title instanceof Closure || ($page->title === null && $presents !== null),
             'description' => is_string($page->description) ? $page->description : null,
-            'dynamicDescription' => $page->description instanceof Closure,
+            'dynamicDescription' => $page->description instanceof Closure
+                || ($page->description === null && $presents !== null && $presents->description instanceof Closure),
             'route' => $page->routeName,
             'routeParameters' => $page->routeParameters !== null,
-            'icon' => $page->icon,
+            'icon' => $page->icon ?? $presents?->icon,
             'presents' => $page->presents,
             'children' => array_map($this->page(...), $this->registry->children($page->id)),
         ];
@@ -204,13 +209,14 @@ final readonly class Inspector
             $this->registry->children($page->id),
             fn (PageDefinition $child): bool => ! in_array($child->id, $except, true),
         ));
+        $kind = $page->presents === null ? null : $this->subjectRegistry->kind($page->presents);
 
         return [
             'kind' => 'page',
             'id' => $page->id,
-            'label' => is_string($page->label) ? $page->label : null,
-            'dynamicLabel' => ! is_string($page->label),
-            'icon' => $page->icon,
+            'label' => is_string($page->label) && ($page->presents === null || $page->labelled) ? $page->label : null,
+            'dynamicLabel' => ! is_string($page->label) || ($page->presents !== null && ! $page->labelled),
+            'icon' => $page->icon ?? $kind?->icon,
             'visibility' => in_array($page->id, $exceptWhen, true),
             'children' => array_map(fn (PageDefinition $child): array => $this->derivedEntry($child, $except, $exceptWhen), $children),
         ];
@@ -221,13 +227,24 @@ final readonly class Inspector
     {
         $page = $entry->isGroup ? null : $this->registry->page($entry->id);
         $label = $entry->label ?? $page->label ?? $entry->id;
+        $kind = $page?->presents === null ? null : $this->subjectRegistry->kind($page->presents);
+        $dynamicLabel = $entry->label !== null
+            ? ! is_string($entry->label)
+            : ($page !== null && ($page->presents !== null && ! $page->labelled || ! is_string($page->label)));
+        $icon = $entry->icon;
+        if ($icon === null) {
+            $icon = $page?->icon;
+        }
+        if ($icon === null) {
+            $icon = $kind?->icon;
+        }
 
         return [
             'kind' => $entry->isGroup ? 'group' : 'page',
             'id' => $entry->id,
-            'label' => is_string($label) ? $label : null,
-            'dynamicLabel' => ! is_string($label),
-            'icon' => $entry->icon ?? $page?->icon,
+            'label' => $dynamicLabel ? null : (is_string($label) ? $label : null),
+            'dynamicLabel' => $dynamicLabel,
+            'icon' => $icon,
             'visibility' => $entry->visibility !== null,
             'children' => array_map($this->entry(...), $entry->children),
         ];

@@ -128,3 +128,14 @@ test('menu names are checked when declared and when resolved', function () {
     expect(fn () => $this->getJson('/projects', INERTIA))
         ->toThrow(ResolutionFailed::class, "Unknown menu 'missing'.");
 });
+
+test('menu batches are atomic on invalid names', function () {
+    $prop = CurrentProps::make()->menus('primary');
+
+    expect(fn () => $prop->menus('footer', ' '))
+        ->toThrow(InvalidDefinition::class);
+    expect(fn () => $prop->menus('primary', 'footer'))
+        ->toThrow(InvalidDefinition::class);
+
+    expect($prop->menus('footer'))->toBe($prop);
+});

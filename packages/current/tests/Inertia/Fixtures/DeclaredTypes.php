@@ -57,6 +57,12 @@ final class DeclaredTypes
     private function matches(string $type, mixed $value, string $path): bool
     {
         $type = trim($type);
+        if (preg_match('/^string extends MenuName\s*\?\s*(.+?)\s*:\s*(.+)$/s', $type, $conditional) === 1) {
+            return $this->matches(trim($conditional[1]), $value, $path);
+        }
+        if (preg_match('/^Partial<(.*)>$/s', $type, $partial) === 1) {
+            $type = $partial[1];
+        }
         $union = $this->splitTopLevel($type, '|');
         if (count($union) > 1) {
             foreach ($union as $member) {

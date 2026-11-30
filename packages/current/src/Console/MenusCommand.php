@@ -31,7 +31,7 @@ final class MenusCommand extends InspectionCommand
         $name = $this->argument('name');
         if (is_string($name)) {
             if (! in_array($name, $names, true)) {
-                $this->components->error("Unknown menu '{$name}'.");
+                $this->writeError("Unknown menu '{$name}'.");
 
                 return self::FAILURE;
             }
