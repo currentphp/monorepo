@@ -11,7 +11,7 @@ export type Breadcrumb = {
     icon: string | null;
 };
 
-/** A subject such as a project or a task; `kind:id` identifies it. */
+/** A subject such as a project or a task; kind and id identify it. */
 export type Subject = {
     kind: string;
     /** The object's route key. */

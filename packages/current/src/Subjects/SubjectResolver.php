@@ -136,7 +136,11 @@ final class SubjectResolver
     public function title(SubjectDefinition $kind, object $object): string
     {
         if ($kind->title === null) {
-            return $this->label($kind, $object);
+            return Label::nonEmpty(
+                $this->label($kind, $object),
+                "subject '{$kind->name}'",
+                'title',
+            );
         }
         $title = Label::resolve($kind->title, $object, "subject '{$kind->name}'", 'title');
 

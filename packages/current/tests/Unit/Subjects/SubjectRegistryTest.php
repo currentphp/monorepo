@@ -10,7 +10,35 @@ use Current\Subjects\Subject;
 use Current\Subjects\SubjectRegistry;
 use Current\Tests\Fixtures\Project;
 use Current\Tests\Fixtures\Task;
+use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Database\Eloquent\Model;
+
+interface AmbiguousFirstSubject extends UrlRoutable {}
+
+interface AmbiguousSecondSubject extends UrlRoutable {}
+
+final class AmbiguousSubject implements AmbiguousFirstSubject, AmbiguousSecondSubject
+{
+    public function getRouteKey(): string
+    {
+        return '42';
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'id';
+    }
+
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        return null;
+    }
+
+    public function resolveChildRouteBinding($childType, $value, $field): ?self
+    {
+        return null;
+    }
+}
 
 function subjectsWith(Page ...$pages): SubjectRegistry
 {
@@ -69,3 +97,14 @@ test('a kind without a class or label is rejected when registered, not later', f
     'no class' => [Subject::make('project')->label(fn (): string => 'P'), "Subject 'project' must name an existing class with for()."],
     'no label' => [Subject::make('project')->for(Project::class), "Subject 'project' must have a label()."],
 ]);
+
+test('object resolution rejects unrelated interface matches before callbacks', function () {
+    $subjects = subjectsWith();
+    $subjects->register(
+        Subject::make('first')->for(AmbiguousFirstSubject::class)->label(fn (): string => throw new LogicException('First callback ran.')),
+        Subject::make('second')->for(AmbiguousSecondSubject::class)->label(fn (): string => throw new LogicException('Second callback ran.')),
+    );
+
+    expect(fn () => $subjects->forObject(new AmbiguousSubject))
+        ->toThrow(ResolutionFailed::class, 'Object '.AmbiguousSubject::class." matches multiple subject kinds: 'first', 'second'.");
+});

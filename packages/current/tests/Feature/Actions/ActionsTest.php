@@ -96,6 +96,55 @@ test('mapped route parameters reach routes that do not name the kind', function 
     expect(app(Actions::class)->for(loginTask())[0]->url)->toBe('http://localhost/projects/42/tasks/7/archive');
 });
 
+test('subject route parameter mappings receive context only when their arity requires it', function () {
+    $sawContext = false;
+    $sawVariadicContext = false;
+    app(ActionRegistry::class)->register(
+        Action::make('one')->for('project')->label('One')
+            ->route('projects.edit', 'GET', fn (Project $project): array => ['project' => $project]),
+        Action::make('two')->for('project')->label('Two')
+            ->route('projects.edit', 'GET', function (Project $project, Context $context) use (&$sawContext): array {
+                $sawContext = $context instanceof Context;
+
+                return ['project' => $project];
+            }),
+        Action::make('variadic')->for('project')->label('Variadic')
+            ->route('projects.edit', 'GET', function (Project $project, mixed ...$arguments) use (&$sawVariadicContext): array {
+                $sawVariadicContext = ($arguments[0] ?? null) instanceof Context;
+
+                return ['project' => $project];
+            }),
+    );
+
+    $actions = app(Actions::class)->for(apolloProject());
+
+    expect(array_column($actions, 'url'))->toBe([
+        'http://localhost/projects/42/edit',
+        'http://localhost/projects/42/edit',
+        'http://localhost/projects/42/edit',
+    ])
+        ->and($sawContext)->toBeTrue()
+        ->and($sawVariadicContext)->toBeTrue();
+});
+
+test('page route parameter mappings replace the default source and receive context', function () {
+    $this->get('/projects/42/edit')->assertOk();
+    $mapped = null;
+    app(ActionRegistry::class)->register(
+        Action::make('edit')->on('projects.edit')->label('Edit')
+            ->route('projects.edit', 'GET', function (Context $context) use (&$mapped): array {
+                $mapped = new Project(['id' => 77, 'name' => 'Artemis']);
+
+                return ['project' => $mapped];
+            }),
+    );
+
+    $actions = Current::actions();
+
+    expect($mapped->getKey())->toBe(77)
+        ->and($actions[0]->url)->toBe('http://localhost/projects/77/edit');
+});
+
 test('the current subject’s actions come before the current page’s, on pages below the presenting page too', function () {
     app(ActionRegistry::class)->register(
         Action::make('edit')->for('project')->label('Edit')->route('projects.edit'),
@@ -173,6 +222,21 @@ test('guests are denied abilities that require a user, with no reason given', fu
     $this->get('/projects/42')->assertOk();
     $this->assertActionDisabled('project.archive');
     expect(Current::actions()[0]->reason)->toBeNull();
+});
+
+test('object actions treat a null outside HTTP context as guest despite an authenticated guard', function () {
+    Gate::define('archive', fn (?GenericUser $user, Project $project): Response => $user === null
+        ? Response::deny('Sign in.')
+        : Response::allow());
+    app(ActionRegistry::class)->register(
+        Action::make('archive')->for('project')->label('Archive')->route('projects.archive', 'POST')->can('archive'),
+    );
+    $this->actingAs(new GenericUser(['id' => 'alice']));
+
+    $action = app(Actions::class)->for(apolloProject())[0];
+
+    expect($action->enabled)->toBeFalse()
+        ->and($action->reason)->toBe('Sign in.');
 });
 
 test('invalid declarations fail at registration', function (Action $action, string $message) {

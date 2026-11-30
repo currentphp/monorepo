@@ -123,16 +123,29 @@ final class SubjectRegistry
      * @internal Read by Subjects.
      *
      * @throws InvalidDefinition If finalization fails.
+     * @throws ResolutionFailed If the object matches multiple subject kinds.
      */
     public function forObject(object $object): ?SubjectDefinition
     {
+        $matches = [];
         foreach ($this->all() as $kind) {
             if ($object instanceof $kind->class) {
-                return $kind;
+                $matches[] = $kind;
             }
         }
 
-        return null;
+        if ($matches === []) {
+            return null;
+        }
+        if (count($matches) === 1) {
+            return $matches[0];
+        }
+
+        $names = array_map(fn (SubjectDefinition $kind): string => "'{$kind->name}'", $matches);
+
+        throw new ResolutionFailed(
+            'Object '.$object::class.' matches multiple subject kinds: '.implode(', ', $names).'.',
+        );
     }
 
     /**

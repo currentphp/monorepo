@@ -73,6 +73,14 @@ test('title and description callbacks read the bound resource', function () {
     $this->assertTitle('Project Artemis')->assertDescription(null);
 });
 
+test('blank page label fallbacks fail only when resolved as a title', function () {
+    app(PageRegistry::class)->register(Page::make('settings')->route('settings')->label(' '));
+
+    $this->get('/settings')->assertOk();
+
+    expect(fn () => Current::title())->toThrow(ResolutionFailed::class, "Title callback for page 'settings' must return a non-empty string.");
+});
+
 test('no title or description is resolved without an active page', function () {
     app(PageRegistry::class)->register(Page::make('settings')->route('settings')->title('Settings'));
 

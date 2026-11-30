@@ -148,7 +148,11 @@ final class Pages
             return $this->subjects->title($this->subjects->kind($page->presents), $this->subjects->presentedObject($page, $context));
         }
 
-        return $this->label($page, $context);
+        return Label::nonEmpty(
+            $this->label($page, $context),
+            "page '{$page->id}'",
+            'title',
+        );
     }
 
     /**

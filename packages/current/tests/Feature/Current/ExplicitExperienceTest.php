@@ -152,6 +152,30 @@ test('an explicit reader works outside HTTP without inheriting an unrelated auth
         ->and(Current::pageId())->toBeNull();
 });
 
+test('ambient and explicit actions use null context when an HTTP request resolver mismatches the guard', function () {
+    $this->actingAs(new GenericUser(['id' => 'alice']));
+    $this->app['router']->matched(function ($event) {
+        $event->request->setUserResolver(fn () => null);
+    });
+    Gate::define('page-archive', fn (?GenericUser $user): Response => $user === null
+        ? Response::deny('Sign in.')
+        : Response::allow());
+    app(ActionRegistry::class)->register(
+        Action::make('page-archive')->on('projects.edit')->label('Page archive')->route('projects.archive', 'POST')->can('page-archive'),
+    );
+    $this->get('/projects/42/edit')->assertOk();
+
+    $ambient = array_column(Current::actions(), null, 'id');
+    $explicit = array_column(Current::forPage('projects.edit', ['project' => experienceProject()])->actions(), null, 'id');
+
+    expect(Current::user())->toBeNull()
+        ->and($ambient['project.archive']->enabled)->toBeFalse()
+        ->and($ambient['project.archive']->reason)->toBe('Sign in.')
+        ->and($ambient['projects.edit.page-archive']->enabled)->toBeFalse()
+        ->and($explicit['project.archive']->enabled)->toBeFalse()
+        ->and($explicit['projects.edit.page-archive']->enabled)->toBeFalse();
+});
+
 test('route-less pages and pages without a subject have useful explicit output', function () {
     $reader = Current::forPage('structural');
     expect($reader->title())->toBe('Structural page')

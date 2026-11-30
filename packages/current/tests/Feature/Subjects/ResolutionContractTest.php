@@ -18,8 +18,36 @@ use Current\Subjects\SubjectRegistry;
 use Current\Subjects\Subjects;
 use Current\Tests\Fixtures\Project;
 use Current\Tests\Fixtures\Task;
+use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
+
+interface ResolutionAmbiguousFirst extends UrlRoutable {}
+
+interface ResolutionAmbiguousSecond extends UrlRoutable {}
+
+final class ResolutionAmbiguousObject implements ResolutionAmbiguousFirst, ResolutionAmbiguousSecond
+{
+    public function getRouteKey(): string
+    {
+        return '42';
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'id';
+    }
+
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        return null;
+    }
+
+    public function resolveChildRouteBinding($childType, $value, $field): ?self
+    {
+        return null;
+    }
+}
 
 beforeEach(function () {
     Route::bind('project', fn (): Project => new Project(['id' => 42, 'name' => 'Apollo']));
@@ -153,3 +181,43 @@ test('destination failures identify their originating page subject or action', f
     'subject' => [fn () => Current::subject(), "subject 'project' on page 'required'"],
     'action' => [fn () => Current::actions(), "action 'project.required'"],
 ]);
+
+test('ambiguous object resolution rejects subjects and actions before callbacks', function () {
+    $registry = new SubjectRegistry(app(PageRegistry::class));
+    $registry->register(
+        Subject::make('project')->for(Project::class)->label(fn (): string => 'Project'),
+        Subject::make('task')->for(Task::class)->label(fn (): string => 'Task'),
+        Subject::make('first')->for(ResolutionAmbiguousFirst::class)
+            ->label(fn (): string => throw new LogicException('First callback ran.')),
+        Subject::make('second')->for(ResolutionAmbiguousSecond::class)
+            ->label(fn (): string => throw new LogicException('Second callback ran.')),
+    );
+    app()->instance(SubjectRegistry::class, $registry);
+    app()->forgetScopedInstances();
+    $object = new ResolutionAmbiguousObject;
+
+    expect(fn () => app(Subjects::class)->of($object))
+        ->toThrow(ResolutionFailed::class, 'Object '.ResolutionAmbiguousObject::class." matches multiple subject kinds: 'first', 'second'.")
+        ->and(fn () => app(Actions::class)->for($object))
+        ->toThrow(ResolutionFailed::class, 'Object '.ResolutionAmbiguousObject::class." matches multiple subject kinds: 'first', 'second'.");
+});
+
+test('explicit presentation retains its declared kind for an ambiguous object', function () {
+    Route::get('/ambiguous/{first}', fn () => 'ambiguous')->name('ambiguous');
+    app(PageRegistry::class)->register(
+        Page::make('ambiguous')->route('ambiguous')->presents('first'),
+    );
+    $registry = new SubjectRegistry(app(PageRegistry::class));
+    $registry->register(
+        Subject::make('project')->for(Project::class)->label(fn (): string => 'Project'),
+        Subject::make('task')->for(Task::class)->label(fn (): string => 'Task'),
+        Subject::make('first')->for(ResolutionAmbiguousFirst::class)->label(fn (): string => 'First'),
+        Subject::make('second')->for(ResolutionAmbiguousSecond::class)
+            ->label(fn (): string => throw new LogicException('Second callback ran.')),
+    );
+    app()->instance(SubjectRegistry::class, $registry);
+    app()->forgetScopedInstances();
+
+    $context = app(Pages::class)->contextFor('ambiguous', ['first' => new ResolutionAmbiguousObject]);
+    expect(app(Subjects::class)->currentFor($context)?->kind)->toBe('first');
+});
