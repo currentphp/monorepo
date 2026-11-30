@@ -15,8 +15,8 @@ final readonly class PageDefinition
      *
      * @param  string|Closure(Context): mixed  $label
      * @param  null|Closure(Context): mixed  $routeParameters
-     * @param  null|string|Closure(Context): mixed  $title  Null falls back to the label.
-     * @param  null|string|Closure(Context): mixed  $description  Null means no description.
+     * @param  null|string|Closure(Context): mixed  $title  Null falls back to the presented subject's title, or the page label.
+     * @param  null|string|Closure(Context): mixed  $description  Null falls back to the presented subject's description, or none.
      */
     public function __construct(
         public string $id,

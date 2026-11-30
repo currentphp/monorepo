@@ -9,8 +9,9 @@ use PHPUnit\Framework\AssertionFailedError;
 
 /**
  * Reads the object and union types in the client package's src/types.ts and checks
- * decoded JSON against concrete DTOs and the default base shape. Conditional
- * Current feature types are separately compiled against PHP-generated JSON.
+ * decoded JSON against concrete DTOs and the default base shape. The menu
+ * conditional is checked as the default string-keyed wire shape; TypeScript
+ * compilation separately checks finite and patterned menu types and features.
  *
  * Understands the forms the file uses: `string`, `boolean`, `null`, string
  * literals, `A | B`, `T[]`, `Record<K, T>`, and references to other declared
@@ -57,11 +58,8 @@ final class DeclaredTypes
     private function matches(string $type, mixed $value, string $path): bool
     {
         $type = trim($type);
-        if (preg_match('/^string extends MenuName\s*\?\s*(.+?)\s*:\s*(.+)$/s', $type, $conditional) === 1) {
-            return $this->matches(trim($conditional[1]), $value, $path);
-        }
-        if (preg_match('/^Partial<(.*)>$/s', $type, $partial) === 1) {
-            $type = $partial[1];
+        if (preg_match('/^string extends MenuName\s*\?\s*Partial<Record<string, MenuItem\[\]>>\s*:\s*RequiredMenus<MenuName>\s*&\s*OptionalMenus<MenuName>$/s', $type) === 1) {
+            return $this->matches('Record<string, MenuItem[]>', $value, $path);
         }
         $union = $this->splitTopLevel($type, '|');
         if (count($union) > 1) {

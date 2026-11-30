@@ -11,8 +11,8 @@ npm install @currentphp/client
 ES modules only, with no dependencies and no side effects. Type-only imports
 add no JavaScript to your bundle.
 
-New to Current? [Start here](../current/docs/README.md). For PHP setup and prop
-sharing, use the [Inertia guide](../current/docs/inertia.md).
+New to Current? [Start here](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/current/docs/README.md). For PHP setup and prop
+sharing, use the [Inertia guide](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/current/docs/inertia.md).
 
 **On this page:** [Types](#types) · [is()](#is) · [Compatibility](#compatibility) · [Development](#development)
 
@@ -35,8 +35,35 @@ declare module '@inertiajs/core' {
 
 The package also exports `Subject`, `Breadcrumb`, `MenuItem`, `MenuItemKind`,
 `Action`, `CurrentFeature`, `PagePresentation`, `SubjectPresentation`, and
-`HasPageId`. See the [Inertia guide](https://github.com/currentphp/monorepo/blob/main/packages/current/docs/inertia.md)
+`HasPageId`. See the [Inertia guide](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/current/docs/inertia.md)
 for what each opt-in adds.
+
+### Dynamic menu names
+
+```ts
+import type { Current } from '@currentphp/client';
+
+declare const current: Current;
+declare const name: string;
+
+if (Object.prototype.hasOwnProperty.call(current.menus, name)) {
+    const menu = current.menus[name];
+    if (menu) {
+        // menu: MenuItem[]
+    }
+}
+```
+
+Unparameterized, broad, and template-pattern names can be absent, regardless of
+`noUncheckedIndexedAccess`. Finite names such as
+`Current<'primary' | 'footer'>` remain required properties; a mixed union keeps
+its finite names required and its pattern optional. TypeScript may subsume a
+literal into an overlapping pattern or `string`, so use a separate finite union
+when those names must be required.
+Before dynamic lookup, use an own-property check: JavaScript objects may inherit
+properties, and the server can omit or change configured menu names.
+Code that previously assumed a dynamic lookup was always present must now
+check for `undefined`.
 
 ## is()
 
@@ -53,20 +80,6 @@ is(current, 'projects.edit', 'projects.create');
 `*` matches any characters, dots included. Matching is anchored at both ends and
 case-sensitive. No page, or no patterns, never matches. It accepts anything with
 a `pageId`, such as the Inertia prop or the JSON output.
-
-Dynamic menu names:
-
-```ts
-const menu = broadCurrent.menus[name];
-if (menu && Object.prototype.hasOwnProperty.call(broadCurrent.menus, name)) {
-    // menu: MenuItem[]
-}
-```
-
-An unparameterized or broad `Current` uses `Partial<Record<string, MenuItem[]>>`.
-Finite names such as `Current<'primary' | 'footer'>` remain required properties.
-Before dynamic lookup, use an own-property check: JavaScript objects may inherit
-properties, and the server can omit or change configured menu names.
 
 ## Compatibility
 
@@ -87,4 +100,4 @@ parity table from the PHP tests, then runs this package's tests:
 on every parity case and checks the compatibility table. `npm run build` writes
 `dist/`. See the monorepo's `CONTRIBUTING.md` and `docs/monorepo.md`.
 
-See [the changelog](CHANGELOG.md) for changes.
+See [the changelog](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/client/CHANGELOG.md) for changes.

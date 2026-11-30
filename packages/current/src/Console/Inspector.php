@@ -178,15 +178,15 @@ final readonly class Inspector
         $presents = $page->presents === null
             ? null
             : $this->subjectRegistry->kind($page->presents);
+        $title = $page->title ?? ($presents === null ? $page->label : null);
 
         return [
             'id' => $page->id,
             // A page that presents a subject without its own label takes the subject's, per request.
             'label' => is_string($page->label) && ($page->presents === null || $page->labelled) ? $page->label : null,
             'dynamicLabel' => ! is_string($page->label) || ($page->presents !== null && ! $page->labelled),
-            // Null with dynamicTitle false means the title is the label.
-            'title' => is_string($page->title) ? $page->title : null,
-            'dynamicTitle' => $page->title instanceof Closure || ($page->title === null && $presents !== null),
+            'title' => is_string($title) ? $title : null,
+            'dynamicTitle' => $title instanceof Closure || ($title === null && $presents !== null),
             'description' => is_string($page->description) ? $page->description : null,
             'dynamicDescription' => $page->description instanceof Closure
                 || ($page->description === null && $presents !== null && $presents->description instanceof Closure),

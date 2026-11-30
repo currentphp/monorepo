@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Current\Console;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Shared steps for the current:* commands: report definition problems, and
@@ -25,10 +26,9 @@ abstract class InspectionCommand extends Command
         return $problems !== [];
     }
 
-    /** Write an expected validation failure without reserving stdout. */
     protected function writeError(string $message): void
     {
-        fwrite(STDERR, $message.PHP_EOL);
+        $this->output->getErrorStyle()->writeln($message, OutputInterface::OUTPUT_RAW);
     }
 
     /**

@@ -9,7 +9,8 @@ use Current\Pages\PageDefinition;
 use Illuminate\Contracts\Auth\Authenticatable;
 
 /**
- * Experience snapshot passed to every Current label, parameter, and visibility callback.
+ * Experience snapshot passed to page and menu callbacks and to action callbacks
+ * that accept context. Subject callbacks receive the subject object instead.
  *
  * Page is the selected page (the active page for ambient readers), not necessarily
  * the ancestor or menu entry being resolved. Page may be null on unregistered
@@ -45,7 +46,7 @@ final readonly class Context
     }
 
     /**
-     * Read all active-route parameters, including bound models after binding middleware.
+     * Read selected context parameters, including bound models after binding middleware.
      *
      * @return array<string, mixed>
      */

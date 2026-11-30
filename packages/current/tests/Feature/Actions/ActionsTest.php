@@ -98,6 +98,7 @@ test('mapped route parameters reach routes that do not name the kind', function 
 
 test('subject route parameter mappings receive context only when their arity requires it', function () {
     $sawContext = false;
+    $sawOptionalContext = false;
     $sawVariadicContext = false;
     app(ActionRegistry::class)->register(
         Action::make('one')->for('project')->label('One')
@@ -114,6 +115,14 @@ test('subject route parameter mappings receive context only when their arity req
 
                 return ['project' => $project];
             }),
+        Action::make('optional')->for('project')->label('Optional')
+            ->route('projects.edit', 'GET', function (Project $project, ?Context $context = null) use (&$sawOptionalContext): array {
+                $sawOptionalContext = $context instanceof Context;
+
+                return ['project' => $project];
+            }),
+        Action::make('internal')->for('project')->label('Internal')
+            ->route('projects.index', 'GET', get_object_vars(...)),
     );
 
     $actions = app(Actions::class)->for(apolloProject());
@@ -122,8 +131,11 @@ test('subject route parameter mappings receive context only when their arity req
         'http://localhost/projects/42/edit',
         'http://localhost/projects/42/edit',
         'http://localhost/projects/42/edit',
+        'http://localhost/projects/42/edit',
+        'http://localhost/projects',
     ])
         ->and($sawContext)->toBeTrue()
+        ->and($sawOptionalContext)->toBeTrue()
         ->and($sawVariadicContext)->toBeTrue();
 });
 
@@ -143,6 +155,17 @@ test('page route parameter mappings replace the default source and receive conte
 
     expect($mapped->getKey())->toBe(77)
         ->and($actions[0]->url)->toBe('http://localhost/projects/77/edit');
+});
+
+test('a failing page route mapping reports the action and original error', function () {
+    app(ActionRegistry::class)->register(
+        Action::make('edit')->on('projects.edit')->label('Edit')
+            ->route('projects.edit', 'GET', fn (): array => throw new RuntimeException('mapping failed')),
+    );
+    $this->get('/projects/42/edit')->assertOk();
+
+    expect(fn () => Current::actions())
+        ->toThrow(ResolutionFailed::class, "Could not resolve route parameters for action 'projects.edit.edit': mapping failed");
 });
 
 test('the current subject’s actions come before the current page’s, on pages below the presenting page too', function () {
@@ -264,7 +287,11 @@ test('unknown kinds, pages, routes, methods, and parameters are reported', funct
         Action::make('open')->for('task')->label('Open')->route('projects.show'),
     );
 
-    $this->artisan('current:check')->assertExitCode(1);
+    $this->artisan('current:check')
+        ->expectsOutputToContain("Action 'project.archive' uses GET, but route 'projects.archive' accepts POST.")
+        ->expectsOutputToContain("Action 'project.remove' targets unknown route 'missing.route'.")
+        ->expectsOutputToContain("Action 'task.open' targets route 'projects.show', which has no 'task' parameter")
+        ->assertExitCode(1);
 
     expect(fn () => app(Actions::class)->for(apolloProject()))->toThrow(InvalidDefinition::class, "Action 'project.archive' uses GET");
 });
@@ -292,6 +319,7 @@ test('failing or wrongly typed callbacks name the action', function (Action $act
     'visibility type' => [Action::make('a')->for('project')->label('A')->route('projects.edit')->visibleWhen(fn (): int => 1), "Visibility callback for action 'project.a' must return a bool."],
     'enabled type' => [Action::make('a')->for('project')->label('A')->route('projects.edit')->enabledWhen(fn (): string => 'yes'), "Enabled callback for action 'project.a' must return a bool or an Illuminate\\Auth\\Access\\Response."],
     'parameters type' => [Action::make('a')->for('project')->label('A')->route('projects.edit', 'GET', fn (): string => 'no'), "Route-parameter callback for action 'project.a' must return an array"],
+    'parameters throw' => [Action::make('a')->for('project')->label('A')->route('projects.edit', 'GET', fn (): array => throw new RuntimeException('mapping failed')), "Could not resolve route parameters for action 'project.a': mapping failed"],
 ]);
 
 test('objects of no registered kind have no actions', function () {
@@ -349,7 +377,7 @@ test('action has and missing assertions resolve actions once', function () {
             $labelCalls++;
 
             return 'Edit';
-        })->route('projects.edit'),
+        })->route('projects.edit')->enabledWhen(fn (): bool => false),
     );
     $this->get('/projects/42')->assertOk();
 
@@ -357,7 +385,16 @@ test('action has and missing assertions resolve actions once', function () {
     expect($labelCalls)->toBe(1);
 
     $labelCalls = 0;
+    $this->assertActionMissing('project.delete');
+    expect($labelCalls)->toBe(1);
+
+    $labelCalls = 0;
+    expect(fn () => $this->assertActionHas('project.delete'))
+        ->toThrow(AssertionFailedError::class, "Expected action 'project.delete', but the actions were [project.edit (disabled)].");
+    expect($labelCalls)->toBe(1);
+
+    $labelCalls = 0;
     expect(fn () => $this->assertActionMissing('project.edit'))
-        ->toThrow(AssertionFailedError::class, "Expected no action 'project.edit'");
+        ->toThrow(AssertionFailedError::class, "Expected no action 'project.edit', but the actions were [project.edit (disabled)].");
     expect($labelCalls)->toBe(1);
 });

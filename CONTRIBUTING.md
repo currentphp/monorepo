@@ -59,6 +59,26 @@ through `composer check` (or `composer test:http` alone). Its existing CI runs o
 PHP 8.5; the separate PHP 8.3–8.5 package matrix is retained. Livewire is only an
 application dependency. Browser event wiring and `wire:navigate` are not claimed.
 
+### Octane lifecycle check
+
+The separate Octane check uses a disposable playground copy, not the normal app
+database or dependencies. Preparation requires Git, PHP 8.5, Composer, Python 3,
+SQLite, network access, and an initially empty directory:
+
+```sh
+fixture="$(mktemp -d)"
+python3 apps/playground/tests/http/octane.py prepare "$fixture"
+python3 apps/playground/tests/http/octane.py check "$fixture"
+```
+
+Preparation copies tracked playground and core files from the working tree,
+installs Octane and RoadRunner only in that copy, and downloads the server
+binary. Untracked files are not copied. Re-prepare a new directory after source
+changes; the check itself does not install dependencies. Remove the disposable
+fixture when finished. This is a separate, manually invoked check, not a CI
+gate. It checks sequential requests in one worker, not concurrent requests,
+other Octane servers, or every application configuration.
+
 ## Design guidelines
 
 1. **Describe, don't execute.** Current records identities, relationships,

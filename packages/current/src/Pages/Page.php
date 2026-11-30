@@ -134,7 +134,7 @@ final class Page
      * Replace the source of this page's route parameters using active-request context.
      *
      * Return an array keyed by route parameter name. It replaces, rather than merges
-     * with, current parameters; only destination path parameters are forwarded.
+     * with, current parameters; only declared destination path and domain parameters are forwarded.
      * Callbacks run when a URL is needed and must be free of side effects.
      *
      * @param  callable(Context): mixed  $parameters

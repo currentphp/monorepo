@@ -78,7 +78,28 @@ test('blank page label fallbacks fail only when resolved as a title', function (
 
     $this->get('/settings')->assertOk();
 
-    expect(fn () => Current::title())->toThrow(ResolutionFailed::class, "Title callback for page 'settings' must return a non-empty string.");
+    expect(Current::breadcrumbs()[0]->label)->toBe(' ')
+        ->and(fn () => Current::title())->toThrow(ResolutionFailed::class, "Title callback for page 'settings' must return a non-empty string.");
+});
+
+test('callback labels may be blank when the page has an explicit title', function () {
+    app(PageRegistry::class)->register(
+        Page::make('settings')->route('settings')->label(fn (): string => ' ')->title('Settings'),
+    );
+
+    $this->get('/settings')->assertOk();
+
+    expect(Current::breadcrumbs()[0]->label)->toBe(' ')
+        ->and(Current::title())->toBe('Settings');
+});
+
+test('blank callback labels fail when used as a title fallback', function () {
+    app(PageRegistry::class)->register(Page::make('settings')->route('settings')->label(fn (): string => "\t"));
+
+    $this->get('/settings')->assertOk();
+
+    expect(Current::breadcrumbs()[0]->label)->toBe("\t")
+        ->and(fn () => Current::title())->toThrow(ResolutionFailed::class, "Title callback for page 'settings' must return a non-empty string.");
 });
 
 test('no title or description is resolved without an active page', function () {

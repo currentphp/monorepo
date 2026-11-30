@@ -90,6 +90,18 @@ test('explicit parameter mapping supports differently named child parameters', f
         ->assertJsonPath('0.url', 'http://localhost/mapped/projects/42');
 });
 
+test('destination mappings forward declared domain and path parameters but not extras', function () {
+    Route::domain('{tenant}.example.test')->get('/projects/{project}', fn () => 'project')->name('tenant.project');
+    app(PageRegistry::class)->register(
+        Page::make('tenant.project')->route('tenant.project')
+            ->routeParameters(fn (): array => ['tenant' => 'acme', 'project' => '42', 'extra' => 'ignored']),
+    );
+    $pages = app(Pages::class);
+    $page = app(PageRegistry::class)->page('tenant.project');
+
+    expect($pages->url($page, new Context(null, [])))->toBe('http://acme.example.test/projects/42');
+});
+
 test('missing destination parameters identify the page and route', function () {
     app(PageRegistry::class)->register(
         Page::make('needs.resource')->route('needs.resource')->children(Page::make('no.resource')->route('no.resource')),

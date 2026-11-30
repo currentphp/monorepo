@@ -76,6 +76,17 @@ test('no menus serializes as an empty object', function () {
     expect($content)->toContain('"menus":{}');
 });
 
+test('menu names retain insertion order in the JSON text', function () {
+    app(MenuRegistry::class)->define('10');
+    app(MenuRegistry::class)->define('2');
+    Inertia::share('current', CurrentProps::make()->menus('10', 'footer', '2'));
+
+    $content = $this->getJson('/projects', INERTIA)->assertOk()->getContent();
+
+    expect($content)->toContain('"menus":{"10":[],"footer":')
+        ->and(strpos($content, '"footer":'))->toBeLessThan(strpos($content, '"2":[]'));
+});
+
 test('unregistered routes share no page and inactive menus', function () {
     Inertia::share('current', CurrentProps::make()->menus('primary'));
 
@@ -139,3 +150,21 @@ test('menu batches are atomic on invalid names', function () {
 
     expect($prop->menus('footer'))->toBe($prop);
 });
+
+test('a failed menu batch leaves previously shared menus unchanged', function (array $invalidBatch) {
+    $prop = CurrentProps::make()->menus('primary');
+
+    expect(fn () => $prop->menus(...$invalidBatch))->toThrow(InvalidDefinition::class);
+
+    Inertia::share('current', $prop);
+    $response = $this->getJson('/projects', INERTIA)->assertOk();
+    expect(array_keys($response->json('props.current.menus')))->toBe(['primary']);
+
+    $prop->menus('footer');
+    $response = $this->getJson('/projects', INERTIA)->assertOk();
+    expect(array_keys($response->json('props.current.menus')))->toBe(['primary', 'footer']);
+})->with([
+    'blank after a valid name' => [['footer', ' ']],
+    'duplicate within the batch' => [['footer', 'footer']],
+    'duplicate from an earlier batch' => [['footer', 'primary']],
+]);

@@ -91,7 +91,8 @@ test('subject keys escape kind and ID components without colliding', function ()
     expect((new SubjectItem('project', '42', 'Project', null))->key())->toBe('project:42')
         ->and((new SubjectItem('a:b', 'c', 'First', null))->key())->toBe('a%3Ab:c')
         ->and((new SubjectItem('a', 'b:c', 'Second', null))->key())->toBe('a:b%3Ac')
-        ->and((new SubjectItem('a%b', 'c', 'Percent', null))->key())->toBe('a%25b:c');
+        ->and((new SubjectItem('a%b', 'c', 'Percent', null))->key())->toBe('a%25b:c')
+        ->and((new SubjectItem('a%3Ab', 'c:%25', 'Escaped', null))->key())->toBe('a%253Ab:c%3A%2525');
 });
 
 test('any object resolves to its subject and canonical URL', function () {
@@ -184,5 +185,7 @@ test('current:subjects lists kinds, and current:pages shows what pages present',
 test('current:check reports subject problems', function () {
     app(PageRegistry::class)->register(Page::make('orphan.subject')->presents('nothing'));
 
-    $this->artisan('current:check')->assertExitCode(1);
+    $this->artisan('current:check')
+        ->expectsOutputToContain("Page 'orphan.subject' presents unknown subject 'nothing'.")
+        ->assertExitCode(1);
 });
