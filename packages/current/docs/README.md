@@ -7,7 +7,7 @@ validation, writes, and rendering.
 These guides target **current/current 0.7** and **@currentphp/client 0.1**, on
 Laravel 13. You should already be comfortable defining a Laravel route and
 rendering a view. You do not need previous Current knowledge. The
-[requirements and support policy](../../../docs/decisions.md#supported-versions)
+[requirements and support policy](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/docs/decisions.md#supported-versions)
 own the supported versions; unreleased behavior must be labeled separately.
 
 ## Choose your path
@@ -22,8 +22,9 @@ own the supported versions; unreleased behavior must be labeled separately.
 | Diagnose missing pages, bindings, or actions | [Troubleshooting](troubleshooting.md) |
 | Verify declarations and application behavior | [Testing your integration](testing.md) |
 | Upgrade from the separate adapter | [Inertia upgrade instructions](inertia.md#upgrading-from-currentinertia) |
+| Remove Current from an application | [Removal checklist](../README.md#removing-current) |
 | Look up exact options and return shapes | [Core API reference](../README.md) |
-| Look up TypeScript types and is() | [Client reference](../../client/README.md) |
+| Look up TypeScript types and is() | [Client reference](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/client/README.md) |
 
 ## Your first visit
 
@@ -43,9 +44,9 @@ example, an explanation, and a check. Blade makes the request flow visible;
 Inertia and Livewire readers can follow the shared declaration chapters and
 then use their renderer guide without implementing the Blade view.
 
-[Current Examples](../../../apps/playground/README.md) is the executable companion.
+[Current Examples](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md) is the executable companion.
 It uses one set of declarations and policies for all three UIs and JSON.
-[Onboarding](../../../apps/playground/README.md#curated-examples) is an optional
+[Onboarding](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md#curated-examples) is an optional
 recipe after Projects, not a prerequisite.
 
 ## Documentation ownership
@@ -53,5 +54,5 @@ recipe after Projects, not a prerequisite.
 The core README owns the API reference, the renderer guides own transport
 behavior, and the client README owns its npm API. This index and tutorial link
 to those sources rather than maintaining competing lists of every option.
-[Contributor checks](../../../CONTRIBUTING.md#complete-integration-checks) cover
+[Contributor checks](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/CONTRIBUTING.md#complete-integration-checks) cover
 the repository; the [release checklist](release-checklist.md) is for maintainers.

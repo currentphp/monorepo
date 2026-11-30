@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-No changes yet.
+### Changed
+
+- Dynamic and template-pattern menu lookups may be `undefined`, even without
+  `noUncheckedIndexedAccess`. Check for a menu before using it. Finite named
+  menus remain required.
 
 ## 0.1.0 - 2026-11-23
 

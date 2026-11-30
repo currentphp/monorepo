@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Current\Context;
+use Current\Facades\Current;
 use Current\Navigation\MenuEntry;
 use Current\Navigation\MenuRegistry;
 use Current\Pages\Page;
@@ -10,8 +11,11 @@ use Current\Pages\PageRegistry;
 use Current\Subjects\Subject;
 use Current\Subjects\SubjectRegistry;
 use Current\Tests\Fixtures\Project;
+use Current\Tests\Fixtures\Task;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\Process\Process;
 
 /** @return array<mixed> */
 function artisanJson(string $command): array
@@ -49,9 +53,9 @@ test('current:pages prints the page tree without running callbacks', function ()
     registerInspectionFixture();
 
     $this->artisan('current:pages')
-        ->expectsOutputToContain('Projects · route projects.index · icon folder')
-        ->expectsOutputToContain('(dynamic) · route projects.show')
-        ->expectsOutputToContain('Help · no route')
+        ->expectsOutputToContain('Projects · title "Projects" · route projects.index · icon folder')
+        ->expectsOutputToContain('(dynamic) · title (dynamic) · route projects.show')
+        ->expectsOutputToContain('Help · title "Help" · no route')
         ->expectsOutputToContain('Settings · title "Your settings" · description (dynamic) · route settings')
         ->assertExitCode(0);
 });
@@ -68,7 +72,7 @@ test('current:pages --json prints the page tree as data', function () {
             'route' => 'projects.index',
             'routeParameters' => false,
             'icon' => 'folder',
-            'title' => null,
+            'title' => 'Projects',
             'dynamicTitle' => false,
             'description' => null,
             'dynamicDescription' => false,
@@ -84,6 +88,8 @@ test('current:pages --json prints the page tree as data', function () {
             'id' => 'projects.show',
             'label' => null,
             'dynamicLabel' => true,
+            'title' => null,
+            'dynamicTitle' => true,
             'children' => [],
         ]);
 });
@@ -127,13 +133,15 @@ test('listings indent children under their parents', function () {
     expect(Artisan::output())->toContain("\n    you  You · group\n      settings  Settings · visible when\n");
 
     Artisan::call('current:pages', ['--no-ansi' => true]);
-    expect(Artisan::output())->toContain("\n  projects  Projects · route projects.index · icon folder\n    projects.show  (dynamic) · route projects.show\n");
+    expect(Artisan::output())->toContain("\n  projects  Projects · title \"Projects\" · route projects.index · icon folder\n    projects.show  (dynamic) · title (dynamic) · route projects.show\n");
 });
 
 test('current:menus rejects unknown menu names', function () {
     registerInspectionFixture();
 
-    $this->artisan('current:menus missing')->assertExitCode(1);
+    $this->artisan('current:menus missing')
+        ->expectsOutputToContain("Unknown menu 'missing'.")
+        ->assertExitCode(1);
 });
 
 test('current:check passes valid definitions', function () {
@@ -151,18 +159,127 @@ test('current:check reports every unknown route and a menu problem', function ()
     );
     app(MenuRegistry::class)->derive('primary', 'nowhere');
 
-    $this->artisan('current:check')->assertExitCode(1);
+    $this->artisan('current:check')
+        ->expectsOutputToContain("Page 'first' references unknown route 'missing.first'.")
+        ->expectsOutputToContain("Page 'second' references unknown route 'missing.second'.")
+        ->expectsOutputToContain("Menu 'primary' references unknown page 'nowhere'.")
+        ->assertExitCode(1);
 });
 
 test('listing commands fail with the same problems', function (string $command) {
     app(PageRegistry::class)->register(Page::make('orphan')->parent('missing'));
 
-    $this->artisan($command)->assertExitCode(1);
+    $this->artisan($command)
+        ->expectsOutputToContain("Page 'orphan' references unknown parent 'missing'.")
+        ->assertExitCode(1);
 })->with(['current:pages', 'current:menus', 'current:check']);
 
 test('empty registries are reported plainly', function () {
     $this->artisan('current:pages')->expectsOutputToContain('No pages are registered.')->assertExitCode(0);
     $this->artisan('current:menus')->expectsOutputToContain('No menus are registered.')->assertExitCode(0);
+});
+
+test('numeric menu names and page IDs survive resolution and inspection', function () {
+    $hidden = false;
+    app(PageRegistry::class)->register(
+        Page::make('0')->label('Zero'),
+        Page::make('2')->label('Two'),
+    );
+    $menus = app(MenuRegistry::class);
+    $menus->derive('0', '0', '2')->exceptWhen('2', function () use (&$hidden): bool {
+        return $hidden;
+    });
+    $menus->define('2', MenuEntry::page('2'));
+    $menus->derive('-1');
+    $menus->define('02');
+
+    expect(array_column(Current::menu('0'), 'pageId'))->toBe(['0', '2'])
+        ->and(array_column(Current::menu('2'), 'pageId'))->toBe(['2'])
+        ->and(Current::menu('-1'))->toBe([])
+        ->and(Current::menu('02'))->toBe([]);
+    $hidden = true;
+    expect(array_column(Current::menu('0'), 'pageId'))->toBe(['0']);
+
+    $inspected = artisanJson('current:menus --json');
+    expect(array_column($inspected, 'name'))->toBe(['0', '2', '-1', '02'])
+        ->and($inspected[0])->toBe([
+            'name' => '0',
+            'kind' => 'derived',
+            'roots' => ['0', '2'],
+            'except' => [],
+            'exceptWhen' => ['2'],
+            'entries' => [
+                ['kind' => 'page', 'id' => '0', 'label' => 'Zero', 'dynamicLabel' => false, 'icon' => null, 'visibility' => false, 'children' => []],
+                ['kind' => 'page', 'id' => '2', 'label' => 'Two', 'dynamicLabel' => false, 'icon' => null, 'visibility' => true, 'children' => []],
+            ],
+        ])
+        ->and($inspected[1])->toBe([
+            'name' => '2',
+            'kind' => 'defined',
+            'roots' => [],
+            'except' => [],
+            'exceptWhen' => [],
+            'entries' => [
+                ['kind' => 'page', 'id' => '2', 'label' => 'Two', 'dynamicLabel' => false, 'icon' => null, 'visibility' => false, 'children' => []],
+            ],
+        ])
+        ->and($inspected[2]['entries'])->toBe([])
+        ->and($inspected[3]['entries'])->toBe([]);
+
+    expect(artisanJson('current:menus 0 --json'))->toBe([$inspected[0]])
+        ->and(artisanJson('current:menus 2 --json'))->toBe([$inspected[1]]);
+
+    Artisan::call('current:menus', ['--no-ansi' => true]);
+    expect(Artisan::output())->toBe(
+        "\n  0 (derived from 0, 2; except when: 2)\n    0  Zero\n    2  Two · hidden when\n".
+        "\n  2 (defined)\n    2  Two\n\n  -1 (derived from )\n\n  02 (defined)\n\n",
+    );
+});
+
+test('inspection commands separate process output and errors', function () {
+    $base = sys_get_temp_dir().'/current-console-'.bin2hex(random_bytes(8));
+    $files = new Filesystem;
+    $files->makeDirectory($base.'/bootstrap/cache', 0755, true);
+
+    try {
+        $files->makeDirectory($base.'/storage/framework/views', 0755, true);
+        $files->makeDirectory($base.'/storage/logs', 0755, true);
+        $files->makeDirectory($base.'/app', 0755, true);
+        $files->copy(__DIR__.'/../../Fixtures/CacheApp/app.php', $base.'/bootstrap/app.php');
+        $files->put($base.'/bootstrap/providers.php', '<?php return [];');
+        $files->put($base.'/composer.json', json_encode(['autoload' => ['psr-4' => ['App\\' => 'app/']]], JSON_THROW_ON_ERROR));
+
+        $run = function (string $fixture, string ...$arguments) use ($base): Process {
+            $process = new Process([
+                PHP_BINARY, '-d', 'display_errors=stderr',
+                __DIR__.'/../../Fixtures/Console/run.php', $base, $fixture, ...$arguments, '--no-ansi',
+            ]);
+            $process->run();
+
+            return $process;
+        };
+
+        foreach ([['valid', 'current:menus', 'missing'], ['valid', 'current:menus', 'missing', '--json']] as $arguments) {
+            $process = $run(...$arguments);
+            expect($process->getExitCode())->toBe(1)
+                ->and($process->getOutput())->toBe('')
+                ->and($process->getErrorOutput())->toContain("Unknown menu 'missing'.");
+        }
+
+        foreach ([['invalid', 'current:pages'], ['invalid', 'current:pages', '--json'], ['invalid', 'current:check']] as $arguments) {
+            $process = $run(...$arguments);
+            expect($process->getExitCode())->toBe(1)
+                ->and($process->getOutput())->toBe('')
+                ->and($process->getErrorOutput())->toContain("Page 'orphan' references unknown parent 'missing'.");
+        }
+
+        $process = $run('valid', 'current:menus', '--json');
+        expect($process->getExitCode())->toBe(0)
+            ->and($process->getErrorOutput())->toBe('')
+            ->and(json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR))->toHaveCount(2);
+    } finally {
+        $files->deleteDirectory($base);
+    }
 });
 
 test('inspection describes subject-inherited presentation without callbacks', function () {
@@ -191,4 +308,55 @@ test('inspection describes subject-inherited presentation without callbacks', fu
         ->and($menus[0]['entries'][0]['label'])->toBeNull()
         ->and($menus[0]['entries'][0]['dynamicLabel'])->toBeTrue()
         ->and($menus[0]['entries'][0]['icon'])->toBe('folder');
+});
+
+test('inspection describes effective presentation and overrides without evaluating callbacks', function () {
+    foreach (['subject', 'override'] as $name) {
+        Route::get("/{$name}/{project}", fn () => 'project')->name($name);
+    }
+    Route::get('/task/{task}', fn () => 'task')->name('task');
+    $callback = fn () => throw new LogicException('Inspection must not evaluate callbacks.');
+    app(SubjectRegistry::class)->register(
+        Subject::make('project')->for(Project::class)->label($callback)
+            ->title($callback)->description($callback)->icon('subject-icon'),
+        Subject::make('task')->for(Task::class)->label($callback),
+    );
+    app(PageRegistry::class)->register(
+        Page::make('static')->label('Static'),
+        Page::make('dynamic')->label($callback),
+        Page::make('subject')->route('subject')->presents('project'),
+        Page::make('override')->route('override')->presents('project')
+            ->label('Page label')->title('Page title')->description('Page description')->icon('page-icon'),
+        Page::make('task')->route('task')->presents('task')->label('Task label'),
+    );
+    app(MenuRegistry::class)->derive('derived', 'subject', 'override');
+    app(MenuRegistry::class)->define('defined',
+        MenuEntry::page('subject'),
+        MenuEntry::page('override')->label('Menu label')->icon('menu-icon'),
+        MenuEntry::page('task')->label($callback),
+    );
+
+    $pages = array_column(artisanJson('current:pages --json'), null, 'id');
+    expect($pages['static'])->toMatchArray(['label' => 'Static', 'title' => 'Static', 'dynamicTitle' => false, 'description' => null, 'dynamicDescription' => false])
+        ->and($pages['dynamic'])->toMatchArray(['label' => null, 'dynamicLabel' => true, 'title' => null, 'dynamicTitle' => true])
+        ->and($pages['subject'])->toMatchArray(['label' => null, 'dynamicLabel' => true, 'title' => null, 'dynamicTitle' => true, 'description' => null, 'dynamicDescription' => true, 'icon' => 'subject-icon'])
+        ->and($pages['override'])->toMatchArray(['label' => 'Page label', 'title' => 'Page title', 'dynamicTitle' => false, 'description' => 'Page description', 'dynamicDescription' => false, 'icon' => 'page-icon'])
+        ->and($pages['task'])->toMatchArray(['label' => 'Task label', 'title' => null, 'dynamicTitle' => true, 'description' => null, 'dynamicDescription' => false]);
+
+    $menus = array_column(artisanJson('current:menus --json'), null, 'name');
+    expect($menus['derived']['entries'][0])->toMatchArray(['label' => null, 'dynamicLabel' => true, 'icon' => 'subject-icon'])
+        ->and($menus['derived']['entries'][1])->toMatchArray(['label' => 'Page label', 'dynamicLabel' => false, 'icon' => 'page-icon'])
+        ->and($menus['defined']['entries'][0])->toMatchArray(['label' => null, 'dynamicLabel' => true, 'icon' => 'subject-icon'])
+        ->and($menus['defined']['entries'][1])->toMatchArray(['label' => 'Menu label', 'dynamicLabel' => false, 'icon' => 'menu-icon'])
+        ->and($menus['defined']['entries'][2])->toMatchArray(['label' => null, 'dynamicLabel' => true]);
+
+    $this->artisan('current:pages')
+        ->expectsOutputToContain('Static · title "Static" · no route')
+        ->expectsOutputToContain('(dynamic) · title (dynamic) · no route')
+        ->expectsOutputToContain('(dynamic) · title (dynamic) · description (dynamic) · route subject · icon subject-icon')
+        ->assertExitCode(0);
+    $this->artisan('current:menus')
+        ->expectsOutputToContain('subject  (dynamic) · icon subject-icon')
+        ->expectsOutputToContain('override  Menu label · icon menu-icon')
+        ->assertExitCode(0);
 });

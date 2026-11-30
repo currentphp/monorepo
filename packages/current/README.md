@@ -82,8 +82,8 @@ IDs do not imply ancestry. `order(int)` controls sibling order, ascending;
 ties retain declaration order. `icon(string)` stores an optional presentation
 identifier that breadcrumbs, menus, or the host application can use.
 
-Registration snapshots builders. The first registry read finalizes all
-definitions; register everything before that read. Duplicate IDs, missing or
+Registration snapshots builders. Reads finalize the relevant registries and
+their dependencies; register everything before the first read. Duplicate IDs, missing or
 cyclic parents, conflicting parents, and duplicate route associations fail
 clearly. Each page associates with at most one route and each route with at
 most one page. Route-less pages are valid.
@@ -181,7 +181,7 @@ are request snapshots and should not be stored on application singletons.
 
 An unregistered active route returns a null page. Missing route names raise
 errors. Ancestor URL generation forwards matching destination path parameters
-only. Missing required parameters raise an exception identifying the page and
+and declared domain parameters only. Missing required parameters raise an exception identifying the page and
 route, with Laravel's URL-generation exception preserved as the cause.
 
 ### Titles and descriptions
@@ -200,14 +200,16 @@ Page::make('projects.show')
 ```php
 use Current\Facades\Current;
 
-Current::title();        // 'Project Apollo'; the label when no title is set
-Current::description();  // the description, or null when the page has none
+Current::title();        // 'Project Apollo'; page title, subject title, or page label
+Current::description();  // page or subject description, or null
 ```
 
 Both take a string or a callback receiving `Current\Context`, like labels. A
 title callback must return a non-empty string; a description callback returns
 a non-empty string or null for none. The description never falls back to the
-label. Both readers return null when no page is active. Current adds no site
+label. A title falling back to a blank or whitespace-only page or subject label
+also fails; provide a non-empty title or label before upgrading. Blank labels
+remain valid when not read as a title. Both readers return null when no page is active. Current adds no site
 name or suffix: append your own, for example
 `{{ Current::title() }} · Acme`. Breadcrumbs and menus keep using labels.
 
@@ -293,7 +295,8 @@ $breadcrumbs = Current::breadcrumbs();
 
 On `projects.create`, breadcrumbs are Projects → Create project. Each is a
 `Current\Navigation\Breadcrumb` with `pageId`, `label`, nullable `url`,
-`current`, and nullable `icon`, the same shape as menu items. Every breadcrumb
+`current`, and nullable `icon`. Menu items also include `active`, `children`, and
+`kind`, and a group has a null `pageId`. Every breadcrumb
 keeps its URL, including the current one, so the renderer decides whether to
 link it; route-less ancestors have no URL. Labels are resolved plain strings,
 and an unregistered active route returns empty breadcrumbs.
@@ -520,6 +523,14 @@ Read subjects as `Current\Subjects\SubjectItem` objects with `kind`, `id`,
 `label`, nullable `url`, and `key()`; they serialize to
 `{ kind, id, label, url }`:
 
+`key()` escapes `%` as `%25` and `:` as `%3A` in each component before joining
+them with `:`. Ordinary keys such as `project:42` do not change. Applications
+that persist keys containing these characters must migrate them using the
+original kind and ID; old concatenated keys can be ambiguous and cannot always
+be recovered from the key alone. Route keys are normalized from scalars to
+strings, so applications must ensure those normalized IDs are stable and
+unique within each kind.
+
 ```php
 use Current\Facades\Current;
 use Current\Subjects\Subjects;
@@ -616,9 +627,16 @@ public function boot(ActionRegistry $actions): void
   A page action callback receives `Context`. Without a mapping, a page action
   forwards the current request's parameters. A mapping replaces rather than
   merges with the default parameter source. Only parameters the route declares
-  are used.
+  are used. Previously ignored page-action mappings now change the resulting
+  URLs; review any existing mappings when upgrading.
 - Callbacks receive the subject then the `Context` for subject actions, and
-  the `Context` alone for page actions.
+  the `Context` alone for page actions. For non-route subject callbacks, wrap
+  strict one-argument callables, such as internal PHP functions, in a closure
+  that accepts both arguments:
+
+  ```php
+  ->label(fn (Task $task, Context $context): string => get_class($task))
+  ```
 - `visibleWhen()` returns a bool; false leaves the action out entirely.
 - `can($ability)` checks `Gate::inspect($ability, $subject)` for the current
   user, and `enabledWhen()` returns a bool or an
@@ -671,6 +689,10 @@ registry, then validates and freezes menus; register everything before that
 read. A failed menu validation leaves menus open for correction. Calling
 `except()` after menus are resolved fails.
 
+A failed read may nevertheless finalize a dependent registry. After correcting
+declarations, use a fresh application or registry setup; a failed top-level read
+does not promise rollback across registries.
+
 Keep page and menu registration in a service provider that runs on every boot,
 including boots that restore cached routes. Do not place it inside a
 `! $app->routesAreCached()` condition or rely on executing a route file to
@@ -684,9 +706,28 @@ cached routes. It compares page lookup, breadcrumbs, derived and explicit
 menus, bound-resource labels and URLs, and user visibility across consecutive
 requests. It also checks that building the cache does not evaluate page labels.
 
+## Removing Current
+
+Replace application-owned uses before removing dependencies:
+
+1. Replace or remove page, subject, menu, and action declarations and their
+   provider registration. Keep the application's routes and authorization.
+2. Replace Current readers and facade calls in controllers, views, middleware,
+   components, and background work, including resource-link and action reads.
+3. Replace Inertia shared props and opt-ins, client types and imports, and the
+   Blade, Livewire, or JSON rendering that consumes Current data.
+4. Update tests, Current assertions, and inspection-command scripts; verify the
+   replacement behavior and access checks.
+5. Remove unused `current/current` and legacy `current/inertia` Composer
+   constraints, and unused `@currentphp/client` or `@current/inertia` npm
+   dependencies. Remove a direct Inertia dependency only if the application no
+   longer uses Inertia. Review and update the application lockfiles.
+
+This is an application-owned migration; Current does not rewrite your code.
+
 ## Inspecting definitions
 
-Four Artisan commands describe and check what is registered, without a
+Five Artisan commands describe and check what is registered, without a
 request:
 
 ```sh
@@ -707,6 +748,8 @@ run label, parameter, or visibility callbacks. `current:menus` shows whether a
 menu is derived (with its roots, `except()` exclusions, and `exceptWhen()`
 pages, marked "hidden when") or defined, which
 entries are groups, and which have a `visibleWhen()` rule.
+Numeric-string menu names and page IDs remain strings in inspection JSON,
+including the `exceptWhen` list.
 
 `current:check` reports duplicate or cyclic pages, unknown parents, unknown
 routes, and invalid menu references, and suits CI. It lists every unknown route
@@ -714,12 +757,19 @@ at once; other definition errors stop at the first one, so fix it and run the
 check again. The listing commands run the same checks first and fail the same
 way.
 
-Add `--json` to `current:pages`, `current:menus`, or `current:subjects` for
+In a terminal, expected validation errors are written to stderr and return a
+nonzero exit code; a failed JSON listing leaves stdout empty. Scripts that
+previously read errors from stdout should capture stderr instead. When invoked
+programmatically with a single output buffer, errors use that buffer.
+
+Add `--json` to `current:pages`, `current:menus`, `current:subjects`, or `current:actions` for
 machine-readable output.
 Pages are nested under `children`, with `label` null and `dynamicLabel` true
 for callback labels, and the same for `title`/`dynamicTitle` and
-`description`/`dynamicDescription` (a null `title` that is not dynamic means
-the title is the label); menus have `name`, `kind` (`derived` or `defined`),
+`description`/`dynamicDescription`. Values include effective fallbacks:
+static page-label titles appear directly, while subject-derived values and
+other callback-dependent values are null and marked dynamic. An absent
+description is null and not dynamic. Menus have `name`, `kind` (`derived` or `defined`),
 `roots`, `except`, `exceptWhen`, and nested `entries`, where `visibility` is
 true for entries with a `visibleWhen()` or `exceptWhen()` rule.
 
@@ -760,8 +810,8 @@ $this->assertMenuMissing('primary', 'admin');
 - `assertActionHas()`, `assertActionMissing()`, `assertActionEnabled()`, and
   `assertActionDisabled(string $id, ?string $reason = null)` check the
   request's actions by ID, such as `task.archive`.
-- `assertTitle(string $title)` checks the active page's title, which falls
-  back to its label; `assertDescription(?string $description)` checks its
+- `assertTitle(string $title)` checks the active page's resolved title, including
+  subject and label fallbacks; `assertDescription(?string $description)` checks its
   description, with null for none.
 
 The assertions read the last request through `Current\Facades\Current`, so

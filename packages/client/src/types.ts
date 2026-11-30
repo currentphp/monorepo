@@ -40,6 +40,14 @@ export type MenuItem = {
     kind: MenuItemKind;
 };
 
+type RequiredMenus<MenuName extends string> = {
+    [Name in MenuName as {} extends Record<Name, never> ? never : Name]: MenuItem[];
+};
+
+type OptionalMenus<MenuName extends string> = {
+    [Name in MenuName as {} extends Record<Name, never> ? Name : never]?: MenuItem[];
+};
+
 /**
  * The shared prop. Pass the names given to `menus()` to type the menus,
  * for example `Current<'primary' | 'footer'>`.
@@ -53,7 +61,7 @@ type BaseCurrent<MenuName extends string = string> = {
     breadcrumbs: Breadcrumb[];
     menus: string extends MenuName
         ? Partial<Record<string, MenuItem[]>>
-        : Record<MenuName, MenuItem[]>;
+        : RequiredMenus<MenuName> & OptionalMenus<MenuName>;
 };
 
 /** Independently selected CurrentProps builder options. */

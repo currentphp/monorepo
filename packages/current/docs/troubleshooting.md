@@ -31,7 +31,7 @@ contracts. Use the named owner/page/parameter in the message to narrow the searc
 Render field errors and a useful error summary. After correction, clear stale
 component validation state and show success feedback. Do not infer that a fresh
 server title also updated the browser's title. The examples'
-[Livewire rename](../../../apps/playground/app/Livewire/ProjectPage.php) handles
+[Livewire rename](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Livewire/ProjectPage.php) handles
 validation reset and escaped document-title updates explicitly.
 
 Next: [testing](testing.md) to keep the fix from regressing, or [Start here](README.md)

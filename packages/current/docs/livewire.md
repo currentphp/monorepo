@@ -123,11 +123,11 @@ not install Livewire. Use the application's Livewire installation and layout;
 the executable example is tested on the versions listed above.
 
 The earlier component is a lifecycle pattern, not a complete form. The
-[working ProjectPage](../../../apps/playground/app/Livewire/ProjectPage.php)
+[working ProjectPage](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Livewire/ProjectPage.php)
 adds editable `name` state and `saveName()`, which calls the authorized rename
-operation. Its [panel](../../../apps/playground/resources/views/experience/panel.blade.php)
+operation. Its [panel](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/panel.blade.php)
 uses `wire:submit="saveName"`, a labeled `wire:model` field, `wire:confirm`, and
-loading attributes. [The layout](../../../apps/playground/resources/views/experience/layout.blade.php)
+loading attributes. [The layout](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/layout.blade.php)
 loads the native application script and Livewire assets.
 
 The mutation validates before saving, explicitly resets the prior `name`
@@ -135,21 +135,21 @@ validation error after successful validation, and flashes status. Rendering
 reloads the project and rechecks view access. The parent component updates the
 browser title with Livewire's `js()` and Laravel's escaped `Js::from()`; a nested
 probe cannot overwrite the page title. This is application code, not a core
-metadata feature. The [native script](../../../apps/playground/resources/js/native.ts)
+metadata feature. The [native script](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/native.ts)
 focuses feedback after a Livewire morph.
 
 Task forms and generic actions intentionally submit to the normal application
-routes even inside the Livewire UI. The [task template](../../../apps/playground/resources/views/experience/tasks.blade.php)
-and [action template](../../../apps/playground/resources/views/experience/actions.blade.php)
+routes even inside the Livewire UI. The [task template](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/tasks.blade.php)
+and [action template](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/actions.blade.php)
 retain CSRF/method fields. You do not need a Livewire method for every described
 action. Onboarding demonstrates separate explicit Livewire methods sharing
-application validation rules; it is an optional [recipe](../../../apps/playground/README.md#curated-examples).
+application validation rules; it is an optional [recipe](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md#curated-examples).
 
-**Verify:** select Livewire in [Current Examples](../../../apps/playground/README.md#local-setup),
+**Verify:** select Livewire in [Current Examples](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md#local-setup),
 submit whitespace, correct it, and confirm the rename. The error must clear,
 feedback must receive focus, and both the heading and tab title must change.
 Then check direct denial for a read-only/hidden project using the
-[feature tests](../../../apps/playground/tests/Feature/Current/RenderingTest.php).
+[feature tests](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/tests/Feature/Current/RenderingTest.php).
 See [testing](testing.md) for real browser and signed-update checks. These checks
 do not establish `wire:navigate`, event-driven parent coordination, or a general
 browser/version matrix; the verification boundary above still applies.

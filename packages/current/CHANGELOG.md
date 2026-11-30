@@ -2,7 +2,34 @@
 
 ## Unreleased
 
-No changes yet.
+### Changed
+
+- Subject `key()` escapes `%` and `:` in each component. Migrate stored keys
+  using the original kind and ID; ambiguous old concatenated keys cannot always
+  be recovered. Applications must keep normalized route IDs stable and unique.
+- Page action route mappings now supply destination parameters instead of being
+  ignored. Subject action route mappings receive context when they declare a
+  second parameter or accept variadics; review existing callbacks and URLs.
+- A blank or whitespace-only label can no longer be used as a title fallback.
+  Blank labels remain valid when they are not resolved as titles.
+- Inspection commands write expected validation errors to stderr in a terminal.
+  Scripts that read errors from stdout should capture stderr instead. Failed
+  JSON listings leave stdout empty.
+- Page inspection reports effective presentation: static label-based titles now
+  contain the label rather than a null sentinel, and callback-derived values
+  have null values with their dynamic flags set. Menu inspection reports
+  inherited dynamic labels and page or subject icons. Consumers of inspection
+  JSON should handle these corrected values.
+
+### Fixed
+
+- Reject ambiguous object-based subject matches and evaluate action Gate
+  abilities for the user in the supplied context, including a guest context.
+- Preserve numeric-string menu names and page IDs in menu resolution and
+  inspection, including conditional exclusion IDs in JSON.
+- Reject an invalid Inertia `menus()` batch without adding any names from that
+  batch, and resolve action assertion diagnostics from the same action list
+  used for the assertion.
 
 ## 0.7.0 - 2026-11-23
 

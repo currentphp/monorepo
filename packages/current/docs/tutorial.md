@@ -38,7 +38,7 @@ composer setup
 composer dev
 ```
 
-Use the toolchain and setup details in the [examples README](../../../apps/playground/README.md#local-setup).
+Use the toolchain and setup details in the [examples README](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md#local-setup).
 Setup is for a fresh local checkout; do not point it at a shared or production
 database. The examples use local path dependencies, so they demonstrate the
 checked-out source, not a second install of the published package.
@@ -60,7 +60,7 @@ validation, policies, and feedback but do not save task changes.
 
 **Goal:** associate a stable page ID with the application's project-list route.
 
-Open [ExperienceServiceProvider](../../../apps/playground/app/Providers/ExperienceServiceProvider.php).
+Open [ExperienceServiceProvider](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Providers/ExperienceServiceProvider.php).
 The snippets here are excerpts, not replacement files. Do not register a second
 copy of an existing declaration.
 
@@ -69,7 +69,7 @@ Page::make('projects')->route('projects.index')->label('Projects')
 ```
 
 `Page` is `Current\Pages\Page`. The provider registers its builders through
-`PageRegistry` during boot. The [application route](../../../apps/playground/routes/web.php)
+`PageRegistry` during boot. The [application route](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/routes/web.php)
 already exists; Current does not create it. The ID `projects` identifies the
 place, while `projects.index` is the route name Laravel dispatches.
 
@@ -144,7 +144,7 @@ In Blade, iterate the reader's data:
 
 The controller supplies `$experience` after binding. The
 [Blade guide](blade.md) shows the complete rendering pattern; the app's
-[menu partial](../../../apps/playground/resources/views/experience/menu.blade.php)
+[menu partial](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/menu.blade.php)
 handles nested entries. Keep labels escaped with `{{ }}`.
 
 **Verify:** on the edit page, the breadcrumb includes the project and Edit;
@@ -160,9 +160,9 @@ uses the `rename` policy ability. Task actions similarly describe edit and
 archive; task 2 is protected from archive.
 
 Read the concrete implementation in
-[ProjectExamplePolicy](../../../apps/playground/app/Policies/ProjectExamplePolicy.php),
-[TaskExamplePolicy](../../../apps/playground/app/Policies/TaskExamplePolicy.php),
-and [ProjectController::rename](../../../apps/playground/app/Http/Controllers/ProjectController.php).
+[ProjectExamplePolicy](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Policies/ProjectExamplePolicy.php),
+[TaskExamplePolicy](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Policies/TaskExamplePolicy.php),
+and [ProjectController::rename](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Http/Controllers/ProjectController.php).
 The project controller authorizes again, validates `name`, saves, and redirects
 browser requests with a status message. JSON requests get a JSON response.
 
@@ -176,15 +176,37 @@ A canceled operation sends no mutation; an unauthorized request is denied even
 without a UI. Task feedback explicitly says that fixture changes were not saved.
 See [actions reference](../README.md#actions) for exact availability rules.
 
+For a task-list row, the example combines a canonical subject link with that
+task's available actions. Given the already loaded `$project`, its
+[TaskPresentation](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/TaskPresentation.php) uses:
+
+```php
+use App\TaskExample;
+use Current\Actions\Actions;
+use Current\Subjects\Subjects;
+
+$rows = array_map(fn (TaskExample $task): array => [
+    'subject' => app(Subjects::class)->of($task),
+    'actions' => app(Actions::class)->for($task),
+], TaskExample::forProject($project));
+```
+
+The app renders the subject's URL and each action's label, method, and state;
+its routes still execute and authorize requests. Subject and action URL mappings
+can run once per resolved value. Here each calls `TaskExample::project()`,
+which queries for the project, so a list can issue repeated queries. In your
+application, consider using available route IDs or appropriately loaded
+relationships. Current does not batch or cache those callbacks.
+
 ## 6. Complete your renderer path
 
 **Goal:** connect description, forms, and errors using your application's transport.
 
 | Renderer | Read and implement | Executable source |
 | --- | --- | --- |
-| Blade | [Blade](blade.md): pass the reader, render escaped data, submit native forms, display errors/status | [Project views](../../../apps/playground/resources/views/experience/panel.blade.php) |
-| Inertia | [Inertia](inertia.md): share opt-ins, type the prop, render components, use form visits | [Projects page](../../../apps/playground/resources/js/pages/projects.tsx) |
-| Livewire | [Livewire](livewire.md): lock identity, reload/authorize, use an explicit reader, validate and refresh | [ProjectPage](../../../apps/playground/app/Livewire/ProjectPage.php) |
+| Blade | [Blade](blade.md): pass the reader, render escaped data, submit native forms, display errors/status | [Project views](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/panel.blade.php) |
+| Inertia | [Inertia](inertia.md): share opt-ins, type the prop, render components, use form visits | [Projects page](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/pages/projects.tsx) |
+| Livewire | [Livewire](livewire.md): lock identity, reload/authorize, use an explicit reader, validate and refresh | [ProjectPage](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Livewire/ProjectPage.php) |
 
 You can implement any path without building the other two views. All three use
 the declarations from chapters 2–5. The examples' `?view=` switch is an
@@ -221,7 +243,7 @@ and renderer parity. Tests use isolated databases, not your manual demo data.
 **Verify:** all checks should pass after reverting tutorial experiments. Then
 read [the experience model](concepts.md) for design tradeoffs, use
 [troubleshooting](troubleshooting.md) for failures, or explore the optional
-[onboarding example](../../../apps/playground/README.md#curated-examples).
+[onboarding example](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md#curated-examples).
 
 ---
 

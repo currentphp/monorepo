@@ -120,14 +120,14 @@ The executable implementation is divided by responsibility:
 
 | Responsibility | Source |
 | --- | --- |
-| Bind and describe projects/tasks | [ExperienceServiceProvider](../../../apps/playground/app/Providers/ExperienceServiceProvider.php) |
-| Authorize project routes | [web.php](../../../apps/playground/routes/web.php) |
-| Read and mutate a project | [ProjectController](../../../apps/playground/app/Http/Controllers/ProjectController.php) |
-| Render the document and title | [Layout](../../../apps/playground/resources/views/experience/layout.blade.php) |
-| Render details, tasks, and rename | [Project panel](../../../apps/playground/resources/views/experience/panel.blade.php) |
-| Render task lists and forms | [Task views](../../../apps/playground/resources/views/experience/tasks.blade.php) |
-| Render validation/status and fields | [Feedback](../../../apps/playground/resources/views/experience/feedback.blade.php), [field](../../../apps/playground/resources/views/experience/field.blade.php) |
-| Confirm, lock pending forms, focus feedback | [native.ts](../../../apps/playground/resources/js/native.ts) |
+| Bind and describe projects/tasks | [ExperienceServiceProvider](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Providers/ExperienceServiceProvider.php) |
+| Authorize project routes | [web.php](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/routes/web.php) |
+| Read and mutate a project | [ProjectController](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Http/Controllers/ProjectController.php) |
+| Render the document and title | [Layout](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/layout.blade.php) |
+| Render details, tasks, and rename | [Project panel](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/panel.blade.php) |
+| Render task lists and forms | [Task views](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/tasks.blade.php) |
+| Render validation/status and fields | [Feedback](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/feedback.blade.php), [field](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/views/experience/field.blade.php) |
+| Confirm, lock pending forms, focus feedback | [native.ts](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/native.ts) |
 
 Use the panel's action-specific rename form, not one generic input for every
 action. Keep the CSRF field and method spoofing. Rendering a confirmation string

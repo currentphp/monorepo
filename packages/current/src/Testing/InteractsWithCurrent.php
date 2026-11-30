@@ -33,7 +33,7 @@ trait InteractsWithCurrent
         return $this;
     }
 
-    /** Assert the active page's title, which falls back to its label. */
+    /** Assert the active page's resolved title, including subject or label fallbacks. */
     public function assertTitle(string $title): static
     {
         $actual = Current::title();

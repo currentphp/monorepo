@@ -78,7 +78,10 @@ Every page then receives:
   the nearest ancestor's that presents one), or null when there is none.
 - `menus` holds the menus passed to `menus()`, in that order. With no
   `menus()` call it is an empty object. Unknown menu names raise
-  `Current\Exceptions\ResolutionFailed` when the prop resolves.
+  `Current\Exceptions\ResolutionFailed` when the prop resolves. Each `menus()`
+  call rejects a blank or duplicate name without adding any names from that call.
+  The server preserves that insertion order in JSON text, but JavaScript object
+  enumeration can reorder integer-like names. Menu-item arrays keep their order.
 - Labels, URLs, and current and active states follow `current/current`'s rules.
 
 The prop resolves when the response renders, after route-model binding, so
@@ -113,6 +116,9 @@ primitive provides for a page or subject.
 Unselected fields are omitted, and their new readers are not evaluated. Requested
 resolution errors propagate rather than becoming empty successful output. A present
 null is different from an omitted field. Repeated opt-in calls are idempotent.
+Opt-ins select fields and readers, not exclusive callbacks: page presentation
+can use subject callbacks even without `subjectPresentation()`, and selecting
+both may evaluate them more than once. Keep callbacks free of side effects.
 
 Actions retain core's `{ id, name, label, url, method, icon, destructive, enabled,
 reason, confirm, current }` shape, including present nullable icon/reason/confirm
@@ -159,16 +165,43 @@ exercises React, not separate Vue or Svelte paths.
 
 ## Upgrading from current/inertia
 
-`current/inertia` 0.6 contains no PHP: it requires `current/current` 0.7, so
-`composer update` keeps `Current\Inertia\CurrentProps` working with no code
-change. It also keeps the 0.5 type declarations at
-`vendor/current/inertia/resources/types/current.d.ts`, so an existing
-`tsconfig` alias still compiles. To finish moving:
+Move directly from the separate adapter to core 0.7; do not rely on the 0.6
+adapter shim being downloadable. As of 2026-11-29, public archives for
+`current/inertia` 0.5 and 0.6 returned 404. Preserve your working installation
+and backups until the application has been verified.
 
-1. `composer remove current/inertia` and require `inertiajs/inertia-laravel`
-   directly if your application does not already.
-2. `npm install @currentphp/client`, remove the `@current/inertia` alias, and
-   import from `@currentphp/client`.
+1. Back up or otherwise preserve your application manifests, lockfiles, installed
+   dependencies, and frontend configuration. Check your Laravel, PHP, Inertia,
+   and other package constraints for compatibility with core 0.7 and Inertia 3.
+2. From the application's Composer root, change both the adapter and core
+   constraints, and require Inertia directly:
+
+   ```sh
+   composer remove current/inertia --no-update
+   composer require 'current/current:^0.7' 'inertiajs/inertia-laravel:^3.0' --with-all-dependencies
+   ```
+
+   The first command changes the manifest without updating the lockfile or
+   installed packages. If the second fails, do not treat the application as
+   upgraded: reconcile the constraints or restore the preserved files and
+   dependencies before retrying. Reinstalling the old adapter from the public
+   registry may fail while its archives remain unavailable.
+3. Keep the PHP import `Current\Inertia\CurrentProps`; it is supplied by core.
+   Install `@currentphp/client` 0.1, replace imports from `@current/inertia`
+   with `@currentphp/client`, and remove any TypeScript alias pointing into
+   `vendor/current/inertia/resources/types`. Update the npm lockfile.
+4. Run the application's PHP and frontend checks and exercise its Inertia
+   responses, routes, and authorization. Resolve incompatibilities in its own
+   constraints or application code rather than assuming this migration rewrites
+   them.
+
+This sequence was tested in one isolated 0.5-adapter consumer using a local
+adapter tag because the public archive was unavailable. The upgrade loaded the
+core class and one migrated TypeScript example compiled; it did not verify every
+application constraint or a complete application migration. A separate
+constraint-blocked upgrade was recovered by restoring the saved Composer
+manifest, lockfile, and installed `vendor` directory; application behavior
+after recovery was not tested.
 
 ## Development
 
@@ -186,30 +219,30 @@ client entry point, middleware, and page resolver configured.
 
 For headings, subject presentation, and action controls, enable all three opt-ins
 in the shared prop and select the same features in the client type. The
-[examples middleware](../../../apps/playground/app/Http/Middleware/HandleInertiaRequests.php)
-and [type declaration](../../../apps/playground/resources/js/types/global.d.ts)
+[examples middleware](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/app/Http/Middleware/HandleInertiaRequests.php)
+and [type declaration](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/types/global.d.ts)
 show the matching configuration. The examples use a local client alias;
 consumer apps install `@currentphp/client` from npm as described above.
 
-The [Projects page](../../../apps/playground/resources/js/pages/projects.tsx)
+The [Projects page](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/pages/projects.tsx)
 implements the complete resource feature: heading, subject, tasks, links, rename
 form, processing state, confirmation, and field errors. It uses Inertia's
 `useForm` for mutation visits. The application handler validates and redirects;
 a normal Inertia browser submission must not return a bare JSON success payload.
 
-The [Tasks page](../../../apps/playground/resources/js/pages/tasks.tsx) renders
-the list and create/edit forms. The [action component](../../../apps/playground/resources/js/components/current/actions.tsx)
+The [Tasks page](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/pages/tasks.tsx) renders
+the list and create/edit forms. The [action component](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/components/current/actions.tsx)
 chooses a navigation link for GET or a form visit for mutation methods; it
 honors enabled state, confirmation, and pending state. The
-[feedback component](../../../apps/playground/resources/js/components/current/feedback.tsx)
+[feedback component](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/components/current/feedback.tsx)
 renders shared errors/status and moves focus to feedback. The
-[layout](../../../apps/playground/resources/js/layouts/playground-layout.tsx)
+[layout](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/resources/js/layouts/playground-layout.tsx)
 sets the document title with Inertia's `Head`.
 
 Read these as application implementations, not components supplied by Current.
 The declarations stay shared; React markup and form state belong to your app.
 
-**Verify:** select Inertia in [Current Examples](../../../apps/playground/README.md#local-setup),
+**Verify:** select Inertia in [Current Examples](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/apps/playground/README.md#local-setup),
 submit an invalid rename and correct it. Check that field errors clear, feedback
 receives focus, the new name appears in navigation and the document title, and
 canceling an action sends no mutation. Follow [testing](testing.md) for assertions
@@ -218,4 +251,4 @@ reloads using [troubleshooting](troubleshooting.md).
 
 ---
 
-**Next:** [Test the feature](testing.md). **Need a type or helper?** [Client reference](../../client/README.md).
+**Next:** [Test the feature](testing.md). **Need a type or helper?** [Client reference](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/client/README.md).

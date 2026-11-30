@@ -114,7 +114,8 @@ test('blank subject label fallbacks fail only when resolved as a title', functio
     );
     app()->instance(SubjectRegistry::class, $registry);
 
-    expect(fn () => app(Subjects::class)->title(mission()))
+    expect(app(Subjects::class)->of(mission())->label)->toBe(' ')
+        ->and(fn () => app(Subjects::class)->title(mission()))
         ->toThrow(ResolutionFailed::class, "Title callback for subject 'project' must return a non-empty string.");
 });
 
