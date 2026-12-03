@@ -49,7 +49,7 @@ final class PhpApi
                 foreach ($method->getParameters() as $parameter) {
                     $parameters[] = [
                         'name' => $parameter->getName(),
-                        'type' => self::type($parameter->getType()),
+                        'type' => self::type($parameter->getType(), $class),
                         'reference' => $parameter->isPassedByReference(),
                         'variadic' => $parameter->isVariadic(),
                         'optional' => $parameter->isOptional(),
@@ -63,7 +63,7 @@ final class PhpApi
                     'abstract' => $method->isAbstract(),
                     'reference' => $method->returnsReference(),
                     'parameters' => $parameters,
-                    'return' => self::type($method->getReturnType()),
+                    'return' => self::type($method->getReturnType(), $class),
                 ];
             }
             if ($class->isEnum()) {
@@ -82,7 +82,7 @@ final class PhpApi
             foreach ($class->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
                 if ($property->getDeclaringClass()->getName() === $name && ! self::internal($property)) {
                     $api[$name.'::$'.$property->getName()] = [
-                        'type' => self::type($property->getType()),
+                        'type' => self::type($property->getType(), $class),
                         'static' => $property->isStatic(),
                         'readonly' => $property->isReadOnly(),
                     ];
@@ -118,15 +118,24 @@ final class PhpApi
         return str_contains((string) $element->getDocComment(), '@internal');
     }
 
-    private static function type(?ReflectionType $type): ?string
+    private static function type(?ReflectionType $type, ReflectionClass $scope): ?string
     {
         if ($type === null) {
             return null;
         }
         if ($type instanceof \ReflectionNamedType) {
-            return $type->getName().($type->allowsNull() && ! in_array($type->getName(), ['mixed', 'null'], true) ? '|null' : '');
+            $name = $type->getName();
+            // PHP 8.5 resolves self; older runtimes keep its relative spelling.
+            // Preserve static: late-static binding is a different contract.
+            if ($name === 'self') {
+                $name = $scope->getName();
+            } elseif ($name === 'parent' && ($parent = $scope->getParentClass()) !== false) {
+                $name = $parent->getName();
+            }
+
+            return $name.($type->allowsNull() && ! in_array($name, ['mixed', 'null'], true) ? '|null' : '');
         }
-        $types = array_map(self::type(...), $type->getTypes());
+        $types = array_map(fn (ReflectionType $part): ?string => self::type($part, $scope), $type->getTypes());
         sort($types);
 
         return implode($type instanceof \ReflectionIntersectionType ? '&' : '|', $types);

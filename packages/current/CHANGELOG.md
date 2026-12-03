@@ -7,6 +7,8 @@
 - Guard reviewed PHP signatures/defaults and frozen consumer wire contracts,
   with separate exact declaration checks, object/array and numeric-record
   validation, extension fixtures, CLI schemas and subprocess stream checks.
+- Normalize relative reflection types across PHP 8.3–8.5 without treating
+  late-static return types as concrete class returns.
 
 ### Breaking
 
