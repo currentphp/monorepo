@@ -84,8 +84,9 @@ A missing tool or browser is a setup failure, not a passing or skipped test.
 ## Tested limits
 
 The example app pins a specific stack and uses SQLite. This does not establish
-an application-level database matrix, tenancy, Octane concurrency, or every
-Livewire navigation behavior. Follow the
+an application-level database matrix, tenancy, or every Livewire navigation
+behavior. Concurrent Octane workers are covered only by the separate, manually
+run Octane check described in the repository's contributing guide. Follow the
 [Livewire verification boundary](livewire.md#verification-boundary) before making
 claims. Core's supported PHP matrix is separate from the example app's runtime.
 

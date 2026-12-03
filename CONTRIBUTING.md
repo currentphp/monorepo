@@ -69,15 +69,30 @@ SQLite, network access, and an initially empty directory:
 fixture="$(mktemp -d)"
 python3 apps/playground/tests/http/octane.py prepare "$fixture"
 python3 apps/playground/tests/http/octane.py check "$fixture"
+python3 apps/playground/tests/http/octane.py check "$fixture" --workers 4
+python3 apps/playground/tests/http/octane.py check "$fixture" --server frankenphp --workers 4
 ```
 
 Preparation copies tracked playground and core files from the working tree,
-installs Octane and RoadRunner only in that copy, and downloads the server
-binary. Untracked files are not copied. Re-prepare a new directory after source
-changes; the check itself does not install dependencies. Remove the disposable
-fixture when finished. This is a separate, manually invoked check, not a CI
-gate. It checks sequential requests in one worker, not concurrent requests,
-other Octane servers, or every application configuration.
+installs Octane, RoadRunner and FrankenPHP only in that copy, and downloads the
+server binaries. It also adds a test-only middleware to the copy: it names the
+worker on each response and, with the copy's random token, replaces the
+playground's demo user for one request. Untracked files are not copied.
+Re-prepare a new directory after source changes; the check itself does not
+install dependencies. Remove the disposable fixture when finished.
+
+With one worker (the default), the check sends sequential requests to the same
+worker. With `--workers` above one, it also takes a sequential baseline for each
+of 24 page and user cases (pages, subjects, tasks, and explicit `forPage()`
+readers, with three users), then sends `--requests` (default 400) of them in a
+shuffled order, `--concurrency` (default 16) at a time. Every response must
+equal its baseline, several workers must serve them, and requests must overlap.
+`--server` selects `roadrunner` (default) or `frankenphp`.
+
+This is a separate, manually invoked check, not a CI gate. It does not cover
+Swoole, other process managers, queue backends, real concurrent writes, or every
+application configuration. FrankenPHP runs the PHP version embedded in its
+binary, which may differ from the CLI's.
 
 ## Design guidelines
 
