@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Developer Experience
+
+- Guard reviewed PHP signatures/defaults and frozen consumer wire contracts,
+  with separate exact declaration checks, object/array and numeric-record
+  validation, extension fixtures, CLI schemas and subprocess stream checks.
+
 ### Breaking
 
 - Subject `key()` escapes `%` and `:` in each component. Migrate stored keys

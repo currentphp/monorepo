@@ -130,6 +130,32 @@ What the maintainers support, and what a release may change:
   reports changes since the latest tag on each pull request, without blocking
   it while on 0.x.
 
+### Contract guards
+
+`composer check` also compares the supported PHP surface with the reviewed
+contract in `packages/current/tests/Fixtures/Contracts/php-api.json`. It records
+class boundaries, parameter names/order/types/defaults, references, modifiers,
+return types, public property types and enum cases. New symbols still need the
+supported-symbol list updated deliberately. Changes to an existing signature
+require review even when they might be compatible; the snapshot does not infer
+variance or consumer usage.
+
+Wire checks have separate purposes. `DeclaredTypes` checks exact same-version
+declaration drift. The frozen `wire.json` consumer contract preserves JSON objects
+versus arrays, including empty and numeric-keyed menu records, and accepts unknown
+object fields while requiring known values to retain their types. Known unselected
+opt-ins remain absent. New enum cases and finite wire/type union values are
+breaking for exhaustive consumers after 1.0. CLI fixtures also check exact known
+schemas, list ordering, callback non-execution, and real stdout/stderr streams.
+
+Keep approved snapshots independent of current source declarations. Do not
+regenerate them merely to pass a failing check: review each change, its consumer
+impact and upgrade instructions first. Intentional 0.x incompatibilities need a
+reviewed exception and Breaking changelog entry; after 1.0 they need a major
+release. The tests include incompatible mutations and supported extensions to
+check that these guards distinguish their intended cases. They complement
+behavioral regressions and do not prove every PHPDoc or deployment guarantee.
+
 ## Pull requests
 
 These rules apply to maintainers now, and to everyone once contributions open.

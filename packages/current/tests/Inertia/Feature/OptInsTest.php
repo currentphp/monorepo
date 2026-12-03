@@ -7,10 +7,12 @@ use Current\Actions\ActionRegistry;
 use Current\Context;
 use Current\Exceptions\ResolutionFailed;
 use Current\Inertia\CurrentProps;
+use Current\Navigation\MenuRegistry;
 use Current\Pages\Page;
 use Current\Pages\PageRegistry;
 use Current\Subjects\Subject;
 use Current\Subjects\SubjectRegistry;
+use Current\Tests\Fixtures\Contracts\WireContract;
 use Current\Tests\Inertia\Fixtures\ClientTypes;
 use Current\Tests\Inertia\Fixtures\DeclaredTypes;
 use Current\Tests\Inertia\Fixtures\Project;
@@ -166,3 +168,30 @@ test('all six core HTTP methods survive action serialization and compile as pack
     }
     file_put_contents($directory.'/methods.ts', "import type { Action } from '../../../src/index';\nexport const actions: Action[] = ".json_encode($actions, JSON_THROW_ON_ERROR).";\n");
 });
+
+test('all opt-in HTTP responses preserve frozen consumer contracts and JSON object identity', function (int $mask) {
+    $features = [];
+    $builder = CurrentProps::make();
+    foreach (['pagePresentation', 'subjectPresentation', 'actions'] as $index => $feature) {
+        if ($mask & (1 << $index)) {
+            $features[] = $feature;
+            $builder->{$feature}();
+        }
+    }
+    app(PageRegistry::class)->register(Page::make('global')->label('Global'));
+    app(MenuRegistry::class)->derive('1', 'global');
+    app(MenuRegistry::class)->derive('0', 'global');
+    $builder->menus('1', '0');
+    Inertia::share('current', $builder);
+    $contract = new WireContract;
+    foreach (['/opt/projects/42/edit', '/opt/unregistered'] as $url) {
+        $response = $this->getJson($url, ['X-Inertia' => 'true'])->assertOk();
+        $value = json_decode($response->getContent(), flags: JSON_THROW_ON_ERROR)->props->current;
+        $contract->assertCurrent($value, $features);
+        $value->future = 'compatible extension';
+        $contract->assertCurrent($value, $features);
+    }
+    Inertia::share('current', CurrentProps::make());
+    $response = $this->getJson('/opt/unregistered', ['X-Inertia' => 'true'])->assertOk();
+    $contract->assertCurrent(json_decode($response->getContent(), flags: JSON_THROW_ON_ERROR)->props->current);
+})->with(range(0, 7));
