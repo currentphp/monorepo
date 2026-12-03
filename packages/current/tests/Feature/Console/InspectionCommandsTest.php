@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Current\Actions\Action;
+use Current\Actions\ActionRegistry;
 use Current\Context;
 use Current\Facades\Current;
 use Current\Navigation\MenuEntry;
@@ -10,11 +12,14 @@ use Current\Pages\Page;
 use Current\Pages\PageRegistry;
 use Current\Subjects\Subject;
 use Current\Subjects\SubjectRegistry;
+use Current\Tests\Fixtures\Contracts\WireContract;
 use Current\Tests\Fixtures\Project;
 use Current\Tests\Fixtures\Task;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\AssertionFailedError;
 use Symfony\Component\Process\Process;
 
 /** @return array<mixed> */
@@ -266,17 +271,29 @@ test('inspection commands separate process output and errors', function () {
                 ->and($process->getErrorOutput())->toContain("Unknown menu 'missing'.");
         }
 
-        foreach ([['invalid', 'current:pages'], ['invalid', 'current:pages', '--json'], ['invalid', 'current:check']] as $arguments) {
+        $failures = [['invalid', 'current:check']];
+        foreach (['pages', 'menus', 'subjects', 'actions'] as $listing) {
+            $failures[] = ['invalid', 'current:'.$listing];
+            $failures[] = ['invalid', 'current:'.$listing, '--json'];
+        }
+        foreach ($failures as $arguments) {
             $process = $run(...$arguments);
             expect($process->getExitCode())->toBe(1)
                 ->and($process->getOutput())->toBe('')
                 ->and($process->getErrorOutput())->toContain("Page 'orphan' references unknown parent 'missing'.");
         }
 
-        $process = $run('valid', 'current:menus', '--json');
-        expect($process->getExitCode())->toBe(0)
-            ->and($process->getErrorOutput())->toBe('')
-            ->and(json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR))->toHaveCount(2);
+        foreach (['pages', 'menus', 'subjects', 'actions'] as $listing) {
+            $process = $run('valid', 'current:'.$listing, '--json');
+            expect($process->getExitCode())->toBe(0)
+                ->and($process->getErrorOutput())->toBe('')
+                ->and(json_decode($process->getOutput(), flags: JSON_THROW_ON_ERROR))->toBeArray();
+            if ($listing === 'menus') {
+                expect(json_decode($process->getOutput(), flags: JSON_THROW_ON_ERROR))->toHaveCount(2);
+            }
+        }
+        $process = $run('valid', 'current:check');
+        expect($process->getExitCode())->toBe(0)->and($process->getErrorOutput())->toBe('');
     } finally {
         $files->deleteDirectory($base);
     }
@@ -359,4 +376,78 @@ test('inspection describes effective presentation and overrides without evaluati
         ->expectsOutputToContain('subject  (dynamic) · icon subject-icon')
         ->expectsOutputToContain('override  Menu label · icon menu-icon')
         ->assertExitCode(0);
+});
+
+/** @param list<array<string, mixed>> $expected
+ * @param  list<array<string, mixed>>  $actual
+ */
+function assertListingJson(array $expected, array $actual): void
+{
+    Assert::assertJsonStringEqualsJsonString(
+        json_encode($expected, JSON_THROW_ON_ERROR),
+        json_encode($actual, JSON_THROW_ON_ERROR),
+    );
+}
+
+test('inspection schemas ordering and declaration flags preserve the approved baseline', function () {
+    $never = static fn () => throw new LogicException('Inspection evaluated callback');
+    Route::get('/projects/{project}', fn () => null)->name('project.show');
+    Route::post('/projects/{project}', fn () => null)->name('project.archive');
+    Route::get('/settings', fn () => null)->name('settings');
+    app(PageRegistry::class)->register(
+        Page::make('root')->label('Root')->order(2)->children(Page::make('2')->route('project.show')->presents('project')),
+        Page::make('settings')->label('Settings')->route('settings')->order(-1),
+    );
+    app(SubjectRegistry::class)->register(
+        Subject::make('project')->for(Project::class)->label($never)->title($never)->description($never)->icon('folder')->page('2', $never),
+        Subject::make('task')->for(Task::class)->label($never),
+    );
+    app(MenuRegistry::class)->derive('0', 'root')->exceptWhen('2', $never);
+    app(MenuRegistry::class)->define('footer', MenuEntry::group('tools')->label('Tools')->children(MenuEntry::page('2')->visibleWhen($never)));
+    app(ActionRegistry::class)->register(
+        Action::make('archive')->for('project')->label($never)->route('project.archive', 'POST', $never)->confirm($never)->order(7)->visibleWhen($never)->enabledWhen($never),
+        Action::make('open')->on('settings')->label('Open')->route('settings')->order(-2),
+    );
+    $read = static function (string $name): array {
+        Assert::assertSame(0, Artisan::call('current:'.$name, ['--json' => true]));
+        $types = ['pages' => 'PageNode[]', 'menus' => 'MenuDescription[]', 'subjects' => 'SubjectDescription[]', 'actions' => 'ActionDescription[]'];
+        $output = Artisan::output();
+        (new WireContract)->assertMatches($types[$name], json_decode($output, flags: JSON_THROW_ON_ERROR));
+
+        return json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+    };
+    $child = ['id' => '2', 'label' => null, 'dynamicLabel' => true, 'title' => null, 'dynamicTitle' => true, 'description' => null, 'dynamicDescription' => true, 'route' => 'project.show', 'routeParameters' => false, 'icon' => 'folder', 'presents' => 'project', 'children' => []];
+    $staticPage = static fn (string $id, string $label, ?string $route, array $children): array => ['id' => $id, 'label' => $label, 'dynamicLabel' => false, 'title' => $label, 'dynamicTitle' => false, 'description' => null, 'dynamicDescription' => false, 'route' => $route, 'routeParameters' => false, 'icon' => null, 'presents' => null, 'children' => $children];
+    assertListingJson([$staticPage('settings', 'Settings', 'settings', []), $staticPage('root', 'Root', null, [$child])], $read('pages'));
+    $entry = ['kind' => 'page', 'id' => '2', 'label' => null, 'dynamicLabel' => true, 'icon' => 'folder', 'visibility' => true, 'children' => []];
+    assertListingJson([
+        ['name' => '0', 'kind' => 'derived', 'roots' => ['root'], 'except' => [], 'exceptWhen' => ['2'], 'entries' => [['kind' => 'page', 'id' => 'root', 'label' => 'Root', 'dynamicLabel' => false, 'icon' => null, 'visibility' => false, 'children' => [$entry]]]],
+        ['name' => 'footer', 'kind' => 'defined', 'roots' => [], 'except' => [], 'exceptWhen' => [], 'entries' => [['kind' => 'group', 'id' => 'tools', 'label' => 'Tools', 'dynamicLabel' => false, 'icon' => null, 'visibility' => false, 'children' => [$entry]]]],
+    ], $read('menus'));
+    assertListingJson([
+        ['name' => 'project', 'class' => Project::class, 'page' => '2', 'routeParameters' => true, 'title' => true, 'description' => true, 'icon' => 'folder', 'presentedBy' => ['2']],
+        ['name' => 'task', 'class' => Task::class, 'page' => null, 'routeParameters' => false, 'title' => false, 'description' => false, 'icon' => null, 'presentedBy' => []],
+    ], $read('subjects'));
+    assertListingJson([
+        ['id' => 'project.archive', 'name' => 'archive', 'subject' => 'project', 'page' => null, 'label' => null, 'dynamicLabel' => true, 'route' => 'project.archive', 'method' => 'POST', 'routeParameters' => true, 'icon' => null, 'destructive' => false, 'confirm' => true, 'order' => 7, 'visibility' => true, 'enabled' => true, 'ability' => null],
+        ['id' => 'settings.open', 'name' => 'open', 'subject' => null, 'page' => 'settings', 'label' => 'Open', 'dynamicLabel' => false, 'route' => 'settings', 'method' => 'GET', 'routeParameters' => false, 'icon' => null, 'destructive' => false, 'confirm' => false, 'order' => -2, 'visibility' => false, 'enabled' => false, 'ability' => null],
+    ], $read('actions'));
+    Assert::assertSame(0, Artisan::call('current:check'));
+
+});
+
+test('all empty listing JSON values remain arrays', function () {
+    foreach (['pages', 'menus', 'subjects', 'actions'] as $listing) {
+        expect(Artisan::call('current:'.$listing, ['--json' => true]))->toBe(0)
+            ->and(json_decode(Artisan::output(), flags: JSON_THROW_ON_ERROR))->toBe([]);
+    }
+});
+
+test('exact listing comparisons preserve numeric strings and list order without requiring object field order', function () {
+    $expected = [['id' => '02', 'label' => 'Numeric'], ['id' => '2', 'label' => 'Other']];
+    assertListingJson($expected, [['label' => 'Numeric', 'id' => '02'], ['label' => 'Other', 'id' => '2']]);
+    expect(fn () => assertListingJson($expected, [['id' => '2', 'label' => 'Numeric'], ['id' => '2', 'label' => 'Other']]))
+        ->toThrow(AssertionFailedError::class);
+    expect(fn () => assertListingJson($expected, array_reverse($expected)))
+        ->toThrow(AssertionFailedError::class);
 });

@@ -1,0 +1,131 @@
+{
+  "revision": "2d2117cae6ca13b16a34461b10ec38e04660a12f",
+  "approved": "2026-12-02",
+  "definitions": {
+    "Current": {
+      "pageId": "?string",
+      "subject": "?Subject",
+      "breadcrumbs": "Breadcrumb[]",
+      "menus": "record:MenuItem[]"
+    },
+    "Subject": {
+      "kind": "string",
+      "id": "string",
+      "label": "string",
+      "url": "?string"
+    },
+    "Breadcrumb": {
+      "pageId": "string",
+      "label": "string",
+      "url": "?string",
+      "current": "boolean",
+      "icon": "?string"
+    },
+    "MenuItem": {
+      "pageId": "?string",
+      "label": "string",
+      "url": "?string",
+      "current": "boolean",
+      "active": "boolean",
+      "children": "MenuItem[]",
+      "icon": "?string",
+      "kind": "MenuItemKind"
+    },
+    "MenuItemKind": [
+      "page",
+      "group"
+    ],
+    "HttpMethod": [
+      "GET",
+      "HEAD",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+    ],
+    "Action": {
+      "id": "string",
+      "name": "string",
+      "label": "string",
+      "url": "string",
+      "method": "HttpMethod",
+      "icon": "?string",
+      "destructive": "boolean",
+      "enabled": "boolean",
+      "reason": "?string",
+      "confirm": "?string",
+      "current": "boolean"
+    },
+    "PageNode": {
+      "id": "string",
+      "label": "?string",
+      "dynamicLabel": "boolean",
+      "title": "?string",
+      "dynamicTitle": "boolean",
+      "description": "?string",
+      "dynamicDescription": "boolean",
+      "route": "?string",
+      "routeParameters": "boolean",
+      "icon": "?string",
+      "presents": "?string",
+      "children": "PageNode[]"
+    },
+    "MenuDescription": {
+      "name": "string",
+      "kind": "MenuDescriptionKind",
+      "roots": "string[]",
+      "except": "string[]",
+      "exceptWhen": "string[]",
+      "entries": "MenuNode[]"
+    },
+    "MenuDescriptionKind": [
+      "derived",
+      "defined"
+    ],
+    "MenuNode": {
+      "kind": "MenuItemKind",
+      "id": "string",
+      "label": "?string",
+      "dynamicLabel": "boolean",
+      "icon": "?string",
+      "visibility": "boolean",
+      "children": "MenuNode[]"
+    },
+    "SubjectDescription": {
+      "name": "string",
+      "class": "string",
+      "page": "?string",
+      "routeParameters": "boolean",
+      "title": "boolean",
+      "description": "boolean",
+      "icon": "?string",
+      "presentedBy": "string[]"
+    },
+    "ActionDescription": {
+      "id": "string",
+      "name": "string",
+      "subject": "?string",
+      "page": "?string",
+      "label": "?string",
+      "dynamicLabel": "boolean",
+      "route": "string",
+      "method": "HttpMethod",
+      "routeParameters": "boolean",
+      "icon": "?string",
+      "destructive": "boolean",
+      "confirm": "boolean",
+      "order": "integer",
+      "visibility": "boolean",
+      "enabled": "boolean",
+      "ability": "?string"
+    },
+    "PresentedSubject": {
+      "kind": "string",
+      "id": "string",
+      "label": "string",
+      "url": "?string",
+      "title": "string",
+      "description": "?string"
+    }
+  }
+}

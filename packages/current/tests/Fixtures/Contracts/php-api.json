@@ -1,0 +1,2285 @@
+{
+    "revision": "2d2117cae6ca13b16a34461b10ec38e04660a12f",
+    "approved": "2026-12-02",
+    "symbols": {
+        "Current\\Actions\\Action": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Actions\\Action::$name": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\Action::can()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "ability",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::confirm()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "confirm",
+                    "type": "callable|string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::destructive()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "destructive",
+                    "type": "bool",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": true
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::enabledWhen()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "enabled",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::for()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "kind",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::icon()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "icon",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::label()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "label",
+                    "type": "callable|string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::make()": {
+            "static": true,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::on()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::order()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "order",
+                    "type": "int",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::route()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "method",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": "GET"
+                },
+                {
+                    "name": "parameters",
+                    "type": "callable|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\Action::visibleWhen()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "visible",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Actions\\Action"
+        },
+        "Current\\Actions\\ActionDefinition": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Actions\\ActionDefinition::$ability": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$confirm": {
+            "type": "Closure|null|string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$destructive": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$enabledWhen": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$icon": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$kind": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$label": {
+            "type": "Closure|string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$method": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$name": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$order": {
+            "type": "int",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$pageId": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$routeName": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$routeParameters": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::$visibleWhen": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionDefinition::id()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string"
+        },
+        "Current\\Actions\\ActionItem": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Actions\\ActionItem::$confirm": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$current": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$destructive": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$enabled": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$icon": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$id": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$label": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$method": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$name": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$reason": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionItem::$url": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Actions\\ActionRegistry": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Actions\\ActionRegistry::all()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Actions\\ActionRegistry::register()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "actions",
+                    "type": "Current\\Actions\\Action",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "void"
+        },
+        "Current\\Actions\\Actions": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Actions\\Actions::current()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Actions\\Actions::for()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "subject",
+                    "type": "object",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "array"
+        },
+        "Current\\Context": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Context::$page": {
+            "type": "Current\\Pages\\PageDefinition|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Context::$user": {
+            "type": "Illuminate\\Contracts\\Auth\\Authenticatable|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Context::parameter()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "mixed"
+        },
+        "Current\\Context::parameters()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\CurrentServiceProvider": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": "Illuminate\\Support\\ServiceProvider",
+            "interfaces": []
+        },
+        "Current\\Exceptions\\CurrentException": {
+            "kind": "interface",
+            "final": false,
+            "abstract": true,
+            "readonly": false,
+            "parent": null,
+            "interfaces": [
+                "Stringable",
+                "Throwable"
+            ]
+        },
+        "Current\\Exceptions\\InvalidDefinition": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": "LogicException",
+            "interfaces": [
+                "Current\\Exceptions\\CurrentException"
+            ]
+        },
+        "Current\\Exceptions\\ResolutionFailed": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": "LogicException",
+            "interfaces": [
+                "Current\\Exceptions\\CurrentException"
+            ]
+        },
+        "Current\\Experience": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Experience::actions()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Experience::breadcrumbs()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Experience::context()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Context"
+        },
+        "Current\\Experience::description()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string|null"
+        },
+        "Current\\Experience::forPage()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "parameters",
+                    "type": "array",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": []
+                }
+            ],
+            "return": "Current\\Experience"
+        },
+        "Current\\Experience::is()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "patterns",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "bool"
+        },
+        "Current\\Experience::menu()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "array"
+        },
+        "Current\\Experience::page()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Pages\\PageDefinition|null"
+        },
+        "Current\\Experience::pageId()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string|null"
+        },
+        "Current\\Experience::subject()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Subjects\\SubjectItem|null"
+        },
+        "Current\\Experience::subjectDescription()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string|null"
+        },
+        "Current\\Experience::subjectTitle()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string|null"
+        },
+        "Current\\Experience::title()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string|null"
+        },
+        "Current\\Experience::user()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Illuminate\\Contracts\\Auth\\Authenticatable|null"
+        },
+        "Current\\Facades\\Current": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": "Illuminate\\Support\\Facades\\Facade",
+            "interfaces": []
+        },
+        "Current\\Inertia\\CurrentProps": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": [
+                "Inertia\\ProvidesInertiaProperty"
+            ]
+        },
+        "Current\\Inertia\\CurrentProps::actions()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Inertia\\CurrentProps"
+        },
+        "Current\\Inertia\\CurrentProps::make()": {
+            "static": true,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Inertia\\CurrentProps"
+        },
+        "Current\\Inertia\\CurrentProps::menus()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "names",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Inertia\\CurrentProps"
+        },
+        "Current\\Inertia\\CurrentProps::pagePresentation()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Inertia\\CurrentProps"
+        },
+        "Current\\Inertia\\CurrentProps::subjectPresentation()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Inertia\\CurrentProps"
+        },
+        "Current\\Navigation\\Breadcrumb": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\Breadcrumb::$current": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\Breadcrumb::$icon": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\Breadcrumb::$label": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\Breadcrumb::$pageId": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\Breadcrumb::$url": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\DefinedMenu": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\DerivedMenu": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\DerivedMenu::except()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pageIds",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\DerivedMenu"
+        },
+        "Current\\Navigation\\DerivedMenu::exceptWhen()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "predicate",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\DerivedMenu"
+        },
+        "Current\\Navigation\\MenuEntry": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\MenuEntry::$id": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuEntry::children()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "entries",
+                    "type": "Current\\Navigation\\MenuEntry",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\MenuEntry"
+        },
+        "Current\\Navigation\\MenuEntry::group()": {
+            "static": true,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\MenuEntry"
+        },
+        "Current\\Navigation\\MenuEntry::icon()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "icon",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\MenuEntry"
+        },
+        "Current\\Navigation\\MenuEntry::label()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "label",
+                    "type": "callable|string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\MenuEntry"
+        },
+        "Current\\Navigation\\MenuEntry::page()": {
+            "static": true,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\MenuEntry"
+        },
+        "Current\\Navigation\\MenuEntry::visibleWhen()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "predicate",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\MenuEntry"
+        },
+        "Current\\Navigation\\MenuItem": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\MenuItem::$active": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$children": {
+            "type": "array",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$current": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$icon": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$kind": {
+            "type": "Current\\Navigation\\MenuItemKind",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$label": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$pageId": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItem::$url": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Navigation\\MenuItemKind": {
+            "kind": "enum",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": [
+                "BackedEnum",
+                "UnitEnum"
+            ],
+            "cases": {
+                "Group": "group",
+                "Page": "page"
+            }
+        },
+        "Current\\Navigation\\MenuRegistry": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\MenuRegistry::define()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "entries",
+                    "type": "Current\\Navigation\\MenuEntry",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\DefinedMenu"
+        },
+        "Current\\Navigation\\MenuRegistry::derive()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "roots",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Navigation\\DerivedMenu"
+        },
+        "Current\\Navigation\\Navigation": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Navigation\\Navigation::breadcrumbs()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Navigation\\Navigation::menu()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "array"
+        },
+        "Current\\Pages\\Page": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Pages\\Page::$id": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\Page::children()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pages",
+                    "type": "Current\\Pages\\Page",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::description()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "description",
+                    "type": "callable|string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::icon()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "icon",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::label()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "label",
+                    "type": "callable|string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::make()": {
+            "static": true,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::order()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "order",
+                    "type": "int",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::parent()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::presents()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "kind",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "parameter",
+                    "type": "string|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::route()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::routeParameters()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "parameters",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\Page::title()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "title",
+                    "type": "callable|string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\Page"
+        },
+        "Current\\Pages\\PageDefinition": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Pages\\PageDefinition::$description": {
+            "type": "Closure|null|string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$icon": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$id": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$label": {
+            "type": "Closure|string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$labelled": {
+            "type": "bool",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$order": {
+            "type": "int",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$parentId": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$presents": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$presentsParameter": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$routeName": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$routeParameters": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageDefinition::$title": {
+            "type": "Closure|null|string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Pages\\PageRegistry": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Pages\\PageRegistry::all()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Pages\\PageRegistry::page()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Pages\\PageDefinition"
+        },
+        "Current\\Pages\\PageRegistry::register()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pages",
+                    "type": "Current\\Pages\\Page",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "void"
+        },
+        "Current\\Pages\\Pages": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Pages\\Pages::activeTrail()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "context",
+                    "type": "Current\\Context",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "array"
+        },
+        "Current\\Pages\\Pages::context()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Context"
+        },
+        "Current\\Pages\\Pages::current()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Pages\\PageDefinition|null"
+        },
+        "Current\\Pages\\Pages::description()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "page",
+                    "type": "Current\\Pages\\PageDefinition",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "context",
+                    "type": "Current\\Context",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string|null"
+        },
+        "Current\\Pages\\Pages::icon()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "page",
+                    "type": "Current\\Pages\\PageDefinition",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string|null"
+        },
+        "Current\\Pages\\Pages::label()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "page",
+                    "type": "Current\\Pages\\PageDefinition",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "context",
+                    "type": "Current\\Context",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string"
+        },
+        "Current\\Pages\\Pages::title()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "page",
+                    "type": "Current\\Pages\\PageDefinition",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "context",
+                    "type": "Current\\Context",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string"
+        },
+        "Current\\Pages\\Pages::url()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "page",
+                    "type": "Current\\Pages\\PageDefinition",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "context",
+                    "type": "Current\\Context",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string|null"
+        },
+        "Current\\Subjects\\Subject": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Subjects\\Subject::$name": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\Subject::description()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "description",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\Subject::for()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "class",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\Subject::icon()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "icon",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\Subject::label()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "label",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\Subject::make()": {
+            "static": true,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\Subject::page()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "routeParameters",
+                    "type": "callable|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\Subject::title()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "title",
+                    "type": "callable",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\Subject"
+        },
+        "Current\\Subjects\\SubjectDefinition": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Subjects\\SubjectDefinition::$class": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$description": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$icon": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$label": {
+            "type": "Closure",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$name": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$pageId": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$routeParameters": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectDefinition::$title": {
+            "type": "Closure|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectItem": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": true,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Subjects\\SubjectItem::$id": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectItem::$kind": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectItem::$label": {
+            "type": "string",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectItem::$url": {
+            "type": "string|null",
+            "static": false,
+            "readonly": true
+        },
+        "Current\\Subjects\\SubjectItem::key()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "string"
+        },
+        "Current\\Subjects\\SubjectRegistry": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Subjects\\SubjectRegistry::all()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "array"
+        },
+        "Current\\Subjects\\SubjectRegistry::kind()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\SubjectDefinition"
+        },
+        "Current\\Subjects\\SubjectRegistry::register()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "subjects",
+                    "type": "Current\\Subjects\\Subject",
+                    "reference": false,
+                    "variadic": true,
+                    "optional": true,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "void"
+        },
+        "Current\\Subjects\\Subjects": {
+            "kind": "class",
+            "final": true,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Subjects\\Subjects::current()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [],
+            "return": "Current\\Subjects\\SubjectItem|null"
+        },
+        "Current\\Subjects\\Subjects::description()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "object",
+                    "type": "object",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string|null"
+        },
+        "Current\\Subjects\\Subjects::of()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "object",
+                    "type": "object",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "Current\\Subjects\\SubjectItem"
+        },
+        "Current\\Subjects\\Subjects::title()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "object",
+                    "type": "object",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "string"
+        },
+        "Current\\Testing\\InteractsWithCurrent": {
+            "kind": "trait",
+            "final": false,
+            "abstract": false,
+            "readonly": false,
+            "parent": null,
+            "interfaces": []
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertActionDisabled()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "reason",
+                    "type": "string|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertActionEnabled()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertActionHas()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertActionMissing()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertBreadcrumbs()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "labels",
+                    "type": "array",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertCurrentPage()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "id",
+                    "type": "string|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertCurrentSubject()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "kind",
+                    "type": "string|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "id",
+                    "type": "string|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": true,
+                    "hasDefault": true,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertDescription()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "description",
+                    "type": "string|null",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertMenuActive()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "menu",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertMenuHas()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "menu",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertMenuMissing()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "menu",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                },
+                {
+                    "name": "pageId",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        },
+        "Current\\Testing\\InteractsWithCurrent::assertTitle()": {
+            "static": false,
+            "final": false,
+            "abstract": false,
+            "reference": false,
+            "parameters": [
+                {
+                    "name": "title",
+                    "type": "string",
+                    "reference": false,
+                    "variadic": false,
+                    "optional": false,
+                    "hasDefault": false,
+                    "default": null
+                }
+            ],
+            "return": "static"
+        }
+    }
+}
