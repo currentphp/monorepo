@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Developer Experience
+
+- Require TypeScript 5.0.2 or later for consumer type checking, and check the
+  floor against a packed client artifact in both module-resolution and index
+  modes. Development remains on TypeScript 5.9.3.
+
 ### Breaking
 
 - Dynamic and template-pattern menu lookups may be `undefined`, even without

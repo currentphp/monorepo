@@ -23,10 +23,12 @@
     ],
     "scripts": {
         "build": "node node_modules/typescript/bin/tsc --project tsconfig.build.json",
-        "test": "node node_modules/typescript/bin/tsc --project tsconfig.json && node --test tests/*.test.ts"
+        "test": "node node_modules/typescript/bin/tsc --project tsconfig.json && node --test tests/*.test.ts && npm run test:minimum",
+        "test:minimum": "node scripts/check-minimum.mjs"
     },
     "devDependencies": {
-        "typescript": "5.9.3"
+        "typescript": "5.9.3",
+        "typescript-minimum": "npm:typescript@5.0.2"
     },
     "publishConfig": {
         "access": "public",
