@@ -156,6 +156,13 @@ release. The tests include incompatible mutations and supported extensions to
 check that these guards distinguish their intended cases. They complement
 behavioral regressions and do not prove every PHPDoc or deployment guarantee.
 
+`composer test:types` includes the client minimum-compiler check. It builds and
+packs a temporary client artifact, installs it into an isolated consumer without
+network or scripts, and compiles the existing positive/negative type cases using
+TypeScript 5.0.2 in Bundler/NodeNext resolution with both index-check settings.
+The development compiler remains 5.9.3. These local/CI tests do not establish
+published-package pairing or change GitHub required checks or branch protection.
+
 ## Pull requests
 
 These rules apply to maintainers now, and to everyone once contributions open.

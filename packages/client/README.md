@@ -11,6 +11,8 @@ npm install @currentphp/client
 ES modules only, with no dependencies and no side effects. Type-only imports
 add no JavaScript to your bundle.
 
+Consumer type checking requires **TypeScript 5.0.2 or later**.
+
 New to Current? [Start here](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/current/docs/README.md). For PHP setup and prop
 sharing, use the [Inertia guide](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/current/docs/inertia.md).
 
@@ -103,5 +105,15 @@ parity table from the PHP tests, then runs this package's tests:
 `tsc` compiles every type case, and Node's test runner compares `is()` with PHP
 on every parity case and checks the compatibility table. `npm run build` writes
 `dist/`. See the monorepo's `CONTRIBUTING.md` and `docs/monorepo.md`.
+
+`npm test` also runs `npm run test:minimum`: the client is built with development
+TypeScript 5.9.3, packed into a disposable consumer, and its type cases are checked
+with the pinned 5.0.2 compiler in Bundler and NodeNext modes, with and without
+`noUncheckedIndexedAccess`. Both compilers are development dependencies installed
+by `npm ci`. Use the package scripts, which select each compiler explicitly;
+both compiler packages expose the same `tsc` binary name. The check uses only
+temporary files and an offline local package
+install. It does not install a published registry release or prove PHP/client
+version pairings beyond the tested artifact.
 
 See [the changelog](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/packages/client/CHANGELOG.md) for changes.
