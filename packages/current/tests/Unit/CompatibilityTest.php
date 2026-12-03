@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Current\Actions\Action;
 use Current\Tests\Fixtures\Contracts\PhpApi;
 use Current\Tests\Fixtures\Contracts\WireContract;
 use PHPUnit\Framework\AssertionFailedError;
@@ -14,6 +15,12 @@ function approvedPhpApi(): array
 
 test('the approved PHP signatures defaults modifiers and enum cases are preserved', function () {
     PhpApi::assertPreserved(approvedPhpApi(), PhpApi::capture());
+});
+
+test('fluent self returns normalize across PHP versions without erasing late-static returns', function () {
+    $actual = PhpApi::capture();
+    expect($actual['Current\\Actions\\Action::can()']['return'])->toBe(Action::class)
+        ->and($actual['Current\\Testing\\InteractsWithCurrent::assertTitle()']['return'])->toBe('static');
 });
 
 test('the PHP guard rejects intentional incompatible contract fixtures', function (Closure $change, string $symbol) {
