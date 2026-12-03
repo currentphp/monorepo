@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.8.0 - 2026-12-02
+
+Hardens the reviewed contract before 1.0. Read **Breaking** before upgrading.
+
 ### Developer Experience
 
 - Guard reviewed PHP signatures/defaults and frozen consumer wire contracts,

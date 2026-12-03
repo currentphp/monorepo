@@ -1,6 +1,6 @@
 {
     "name": "@currentphp/client",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Types and small helpers for Current's shared experience data in TypeScript frontends.",
     "license": "MIT",
     "repository": {

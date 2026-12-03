@@ -186,6 +186,16 @@ so applications update without code changes. The TypeScript types and a small
 `is()` helper that mirrors `Current::is()` move to the npm package
 `@currentphp/client`, starting at 0.1.0. The PHP API only grows in 0.7.
 
+### v0.8
+
+Released 2026-12-02 as `current/current` 0.8.0 and `@currentphp/client` 0.2.0,
+hardening the reviewed contract before 1.0. Subject keys, action route mappings
+and Gate checks, title fallbacks, inspection output and error streams, and
+dynamic client menu lookups changed where the review found them ambiguous or
+incorrect; each change and its migration is listed under **Breaking** in the
+package changelogs. Compatibility guards now check the reviewed PHP signatures,
+wire formats, command output, and the TypeScript 5.0.2 consumer floor.
+
 ### Later
 
 These are candidates without a release target:

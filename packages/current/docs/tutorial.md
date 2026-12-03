@@ -26,7 +26,7 @@ This is not a fresh Laravel scaffold or a second application to maintain.
 For an existing Laravel 13 application, the package installation is:
 
 ```sh
-composer require current/current:^0.7
+composer require current/current:^0.8
 ```
 
 For this tutorial, clone the monorepo instead and run the included application:
