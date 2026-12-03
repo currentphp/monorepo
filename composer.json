@@ -9,14 +9,14 @@
             "url": "packages/*",
             "options": {
                 "versions": {
-                    "current/current": "0.7.x-dev"
+                    "current/current": "0.8.x-dev"
                 }
             }
         }
     ],
     "require": {
         "php": "^8.3",
-        "current/current": "^0.7@dev"
+        "current/current": "^0.8@dev"
     },
     "require-dev": {
         "inertiajs/inertia-laravel": "^3.0",

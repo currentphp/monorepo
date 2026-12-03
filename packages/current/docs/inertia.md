@@ -24,7 +24,8 @@ The adapter, `Current\Inertia\CurrentProps`, is part of `current/current` from
 
 ## Requirements
 
-`current/current` 0.7 and `inertiajs/inertia-laravel` 3. Inertia is optional for
+`current/current` 0.8 (the adapter is part of core from 0.7) and
+`inertiajs/inertia-laravel` 3. Inertia is optional for
 the core: install it only in Inertia applications.
 
 ## Installation
@@ -166,7 +167,8 @@ exercises React, not separate Vue or Svelte paths.
 ## Upgrading from current/inertia
 
 Move directly from the separate adapter to core 0.7; do not rely on the 0.6
-adapter shim being downloadable. As of 2026-11-29, public archives for
+adapter shim being downloadable. Then upgrade to 0.8 by following the
+**Breaking** section of the [0.8.0 changelog](../CHANGELOG.md#080---2026-12-02). As of 2026-11-29, public archives for
 `current/inertia` 0.5 and 0.6 returned 404. Preserve your working installation
 and backups until the application has been verified.
 

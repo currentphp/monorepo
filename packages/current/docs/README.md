@@ -4,7 +4,7 @@ Current gives your Laravel interface one description of its pages, resources,
 navigation, and available actions. Your application still owns routes, policies,
 validation, writes, and rendering.
 
-These guides target **current/current 0.7** and **@currentphp/client 0.1**, on
+These guides target **current/current 0.8** and **@currentphp/client 0.2**, on
 Laravel 13. You should already be comfortable defining a Laravel route and
 rendering a view. You do not need previous Current knowledge. The
 [requirements and support policy](https://github.com/currentphp/monorepo/blob/4c58c84c3e20a13554793a6687b113220901e060/docs/decisions.md#supported-versions)

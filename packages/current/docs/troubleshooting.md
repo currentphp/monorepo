@@ -16,7 +16,7 @@ successful output.
 | Livewire loses its logical page | The update request uses Livewire's transport endpoint | Use a server-authored page ID and fresh bound objects with `forPage()`; see [Livewire](livewire.md). |
 | A child is fresh but the parent is stale | Only the child rerendered | Coordinate parent refresh in application code; Current does not propagate browser events. |
 | Inertia properties are absent | The corresponding opt-ins are enabled and the prop was requested | Check [opt-ins](inertia.md#independent-presentation-and-action-opt-ins), partial reloads, and your client feature types. |
-| Both packages define the adapter | An old `current/inertia` remains installed with core 0.7 | Follow the [upgrade path](inertia.md#upgrading-from-currentinertia); do not copy adapter source. |
+| Both packages define the adapter | An old `current/inertia` remains installed with core 0.7 or later | Follow the [upgrade path](inertia.md#upgrading-from-currentinertia); do not copy adapter source. |
 | Browser tests do not start | Dependencies, Chromium, or the fixed loopback port are unavailable | Follow [test setup](testing.md#run-the-examples-checks); keep the manual app database separate. |
 
 ## Distinguish declarations from output failures

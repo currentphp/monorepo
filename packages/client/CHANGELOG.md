@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+No changes yet.
+
+## 0.2.0 - 2026-12-02
+
+For `current/current` 0.8.
+
 ### Developer Experience
 
 - Require TypeScript 5.0.2 or later for consumer type checking, and check the
